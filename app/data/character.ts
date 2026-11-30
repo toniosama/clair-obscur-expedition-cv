@@ -1,5 +1,7 @@
 import { EXPERIENCES, monthsAcross } from './experiences';
 
+const companyCount = new Set(EXPERIENCES.map((experience) => experience.company)).size;
+
 // The level is the owner's age; the XP bar fills over the year until the next birthday, as XP fills towards the next
 // level. The red bar is Health, as in the game (its maximum is the Health combat stat).
 const BIRTH = { year: 1991, month: 3, day: 4 };
@@ -30,7 +32,7 @@ export const CHARACTER = {
   health: { value: HEALTH, max: HEALTH },
   combat: [
     { label: 'Health', value: String(HEALTH), hint: 'Months of professional experience' },
-    { label: 'Companies', value: String(EXPERIENCES.length), hint: 'Companies worked for' },
+    { label: 'Companies', value: String(companyCount), hint: 'Companies worked for' },
     { label: 'Attack Power', value: '200', hint: 'Paying customers of AwesomeApps' },
     { label: 'Teams Led', value: '19', hint: 'Front-end team at SAP, Coinhouse, Podspace' },
     { label: 'Devs Coached', value: '9', hint: 'Developers coached at Coinhouse' }

@@ -7,6 +7,7 @@ import {
   siDocker,
   siElastic,
   siGo,
+  siGooglecloud,
   siGooglegemini,
   siGraphql,
   siJavascript,
@@ -14,14 +15,16 @@ import {
   siJest,
   siKubernetes,
   siMeteor,
-  siMicrosoftazure,
   siMongodb,
   siMysql,
   siNextdotjs,
   siNodedotjs,
+  siPortainer,
   siPostgresql,
+  siPuppet,
   siPython,
   siReact,
+  siRedhat,
   siRedux,
   siRemix,
   siRuby,
@@ -34,7 +37,9 @@ import {
   siTerraform,
   siTestinglibrary,
   siTrpc,
-  siTypescript
+  siTypescript,
+  siVmware,
+  siZendesk
 } from 'simple-icons';
 
 export interface Tech {
@@ -82,18 +87,29 @@ export const TECH = {
   spring: { name: 'Java Spring', icon: siSpring },
   ruby: { name: 'Ruby', icon: siRuby },
 
-  // --- Nouvelles entrées DevOps / Cloud ---
+  // --- DevOps / Cloud / Infra ---
   kubernetes: { name: 'Kubernetes', icon: siKubernetes },
-  azure: { name: 'Azure', icon: siMicrosoftazure },
+  azure: { name: 'Azure', src: publicUrl('ui/logos/azure.svg') },
   terraform: { name: 'Terraform', icon: siTerraform },
   docker: { name: 'Docker', icon: siDocker },
   elk: { name: 'ELK Stack', icon: siElastic },
   cybersecurity: { name: 'Cybersécurité' },
   devops: { name: 'DevOps' },
-  aks: { name: 'AKS (Azure Kubernetes Service)', icon: siKubernetes },
+  aks: { name: 'AKS', icon: siKubernetes },
   cosmosdb: { name: 'Cosmos DB', src: publicUrl('ui/logos/cosmosdb.svg') },
-  ansible: { name: 'Ansible'},
-  jenkins: { name: 'Jenkins', icon: siJenkins }
+  ansible: { name: 'Ansible', icon: siAnsible },
+  jenkins: { name: 'Jenkins', icon: siJenkins },
+  gitlab: { name: 'GitLab', src: publicUrl('ui/logos/gitlab.svg') },
+  vsphere: { name: 'vSphere', icon: siVmware },
+  portainer: { name: 'Portainer', icon: siPortainer },
+  vmware: { name: 'VMware', icon: siVmware },
+  gcp: { name: 'Google Cloud', icon: siGooglecloud },
+  crowdstrike: { name: 'CrowdStrike', src: publicUrl('ui/logos/crowdstrike.svg') },
+  puppet: { name: 'Puppet', icon: siPuppet },
+  sqlserver: { name: 'SQL Server' },
+  redhat: { name: 'Red Hat', icon: siRedhat },
+  unix: { name: 'Unix' },
+  zendesk: { name: 'Zendesk', icon: siZendesk }
 } satisfies Record<string, Tech>;
 
 export type TechId = keyof typeof TECH;

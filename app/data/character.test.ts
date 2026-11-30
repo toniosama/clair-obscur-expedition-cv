@@ -33,9 +33,9 @@ describe('CHARACTER stats', () => {
     );
     const health = Number(CHARACTER.combat.find((s) => s.label === 'Health')?.value);
     const months = EXPERIENCES.map(monthsOf);
-    // At least the longest position, less than all of them added up (AwesomeApps ran alongside other jobs).
+    // At least the longest position, at most all of them added up (less when positions overlap).
     expect(health).toBeGreaterThanOrEqual(Math.max(...months));
-    expect(health).toBeLessThan(months.reduce((a, b) => a + b, 0));
+    expect(health).toBeLessThanOrEqual(months.reduce((a, b) => a + b, 0));
     expect(CHARACTER.health).toEqual({ value: health, max: health });
   });
 

@@ -17,110 +17,48 @@ export interface TreeNode {
   note?: string;
 }
 
-// Learning path from the CV: the two roots (JavaScript, React), front on the left, back and data on the right,
-// mobile and desktop below, then leadership. Locked nodes are languages not used professionally yet.
+// Learning path from the CV: cloud platforms and orchestration on top, automation and CI/CD below, then monitoring,
+// virtualization and security, then data. Locked nodes are technologies not used professionally yet.
+const node = (
+  id: TechId,
+  name: string,
+  col: number,
+  row: number,
+  extra: Partial<TreeNode> = {}
+): TreeNode => ({ id, name, col, row, techs: [id], icon: id, ...extra });
+
 export const TREE: TreeNode[] = [
-  { id: 'svelte', name: 'KUBERNETES', col: 0, row: 0, techs: ['svelte'], icon: 'svelte', locked: true },
-  {
-    id: 'javascript',
-    name: 'TERRAFORM',
-    col: 2,
-    row: 0,
-    techs: ['javascript', 'typescript', 'react'],
-    icon: 'javascript'
-  },
-  { id: 'react', name: 'AZURE', col: 3, row: 0, techs: ['react'], icon: 'react' },
-  { id: 'go', name: 'Go', col: 5, row: 0, techs: ['go'], icon: 'go', locked: true },
+  node('gcp', 'GCP', 0, 0),
+  node('azure', 'Azure', 1, 0),
+  node('aws', 'AWS', 2, 0),
+  node('kubernetes', 'Kubernetes', 3, 0),
+  node('aks', 'AKS', 4, 0),
+  node('cosmosdb', 'Cosmos DB', 5, 0, { locked: true }),
 
-  {
-    id: 'styling',
-    name: 'ANSIBLE',
-    col: 0,
-    row: 1,
-    techs: ['scss', 'cssinjs'],
-    icon: 'scss',
-    note: 'SCSS and CSS-in-JS, design systems.'
-  },
-  { id: 'JENKINS', name: 'Redux', col: 1, row: 1, techs: ['redux'], icon: 'redux' },
-  { id: 'typescript', name: 'TypeScript', col: 2, row: 1, techs: ['typescript'], icon: 'typescript' },
-  { id: 'node', name: 'Node.js', col: 3, row: 1, techs: ['node'], icon: 'node' },
-  {
-    id: 'sql',
-    name: 'SQL',
-    col: 4,
-    row: 1,
-    techs: ['postgres', 'mysql', 'oracle', 'sql'],
-    icon: 'postgres',
-    note: 'PostgreSQL, MySQL, Oracle.'
-  },
-  { id: 'python', name: 'Python', col: 5, row: 1, techs: ['python'], icon: 'python' },
+  node('terraform', 'Terraform', 0, 1),
+  node('ansible', 'Ansible', 1, 1),
+  node('puppet', 'Puppet', 2, 1),
+  node('docker', 'Docker', 3, 1),
+  node('jenkins', 'Jenkins', 4, 1),
+  node('gitlab', 'GitLab', 5, 1),
 
-  {
-    id: 'tests',
-    name: 'AKS',
-    col: 0,
-    row: 2,
-    techs: ['jest', 'testinglibrary'],
-    icon: 'jest',
-    note: 'Jest and Testing Library, 80% coverage at Coinhouse.'
-  },
-  { id: 'graphql', name: 'GraphQL', col: 1, row: 2, techs: ['graphql'], icon: 'graphql' },
-  { id: 'nextjs', name: 'Next.js', col: 2, row: 2, techs: ['nextjs'], icon: 'nextjs' },
-  { id: 'trpc', name: 'tRPC', col: 3, row: 2, techs: ['trpc'], icon: 'trpc' },
-  { id: 'mongodb', name: 'MongoDB', col: 4, row: 2, techs: ['mongodb'], icon: 'mongodb' },
-  { id: 'django', name: 'Django', col: 5, row: 2, techs: ['django'], icon: 'django' },
+  node('elk', 'ELK', 0, 2),
+  node('portainer', 'Portainer', 1, 2),
+  node('vmware', 'VMware', 2, 2),
+  node('vsphere', 'vSphere', 3, 2),
+  node('crowdstrike', 'CrowdStrike', 4, 2),
+  node('redhat', 'Red Hat', 5, 2),
 
-  { id: 'remix', name: 'Remix', col: 1, row: 3, techs: ['remix'], icon: 'remix' },
-  { id: 'reactnative', name: 'React Native', col: 2, row: 3, techs: ['reactnative'], icon: 'reactnative' },
-  {
-    id: 'tauri',
-    name: 'Tauri',
-    col: 3,
-    row: 3,
-    techs: ['tauri'],
-    icon: 'tauri',
-    note: 'Cross-platform desktop app at Podspace.'
-  },
-  { id: 'rust', name: 'Rust', col: 4, row: 3, techs: ['rust'], icon: 'rust' },
-  { id: 'ruby', name: 'Ruby', col: 5, row: 3, techs: ['ruby'], icon: 'ruby', locked: true },
-
-  {
-    id: 'lead',
-    name: 'Lead',
-    col: 2,
-    row: 4,
-    techs: [],
-    icon: 'lead',
-    note: 'Led the SAP front-end team, coached 5 developers at Coinhouse.'
-  },
-  {
-    id: 'cto',
-    name: 'CTO / Founder',
-    col: 3,
-    row: 4,
-    techs: [],
-    icon: 'cto',
-    note: 'CTO at Podspace, founder of AwesomeApps.'
-  },
-  {
-    id: 'cloud',
-    name: 'Cloud & AI',
-    col: 4,
-    row: 4,
-    techs: ['aws', 'openai', 'gemini', 'groq'],
-    icon: 'aws',
-    note: 'AWS, OpenAI, Gemini and Groq at Podspace.'
-  },
-  { id: 'spring', name: 'Java Spring', col: 5, row: 4, techs: ['spring'], icon: 'spring', locked: true }
+  node('postgres', 'PostgreSQL', 0, 3),
+  node('sqlserver', 'SQL Server', 1, 3),
+  node('oracle', 'Oracle', 2, 3),
+  node('unix', 'Unix', 3, 3),
+  node('zendesk', 'Zendesk', 4, 3),
+  node('python', 'Python', 5, 3, { locked: true })
 ];
 
-// Leadership nodes are counted from the positions that carry them.
-const LEADERSHIP: Record<string, string[]> = { lead: ['sap', 'coinhouse'], cto: ['podspace', 'awesomeapps'] };
-
 export const nodePositions = (n: TreeNode) =>
-  EXPERIENCES.filter(
-    (e) => (LEADERSHIP[n.id] ?? []).includes(e.id) || e.stack.some((t) => n.techs.includes(t))
-  );
+  EXPERIENCES.filter((e) => e.stack.some((t) => n.techs.includes(t)));
 
 export const nodeYears = (n: TreeNode) => (n.locked ? 0 : yearsOf(monthsAcross(nodePositions(n))));
 

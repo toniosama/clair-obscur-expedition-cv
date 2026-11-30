@@ -97,20 +97,20 @@ describe('saved loadout', () => {
     save({
       pictos: ['music', null, null],
       skills: ['rust', null, null, null, null, null],
-      experience: 'coinhouse',
+      experience: 'capgemini',
       luminas: []
     });
     const { useLoadout } = await loadStore();
     await useLoadout.persist.rehydrate();
     expect(useLoadout.getState().pictos).toEqual(['music', null, null]);
     expect(useLoadout.getState().skills[0]).toBe('rust');
-    expect(useLoadout.getState().experience).toBe('coinhouse');
+    expect(useLoadout.getState().experience).toBe('capgemini');
   });
 
   it('drops what a stale save names but the data no longer has, instead of crashing the screens', async () => {
     save({
       pictos: ['ghost', 'leadership', 42],
-      skills: ['nope', 'react'],
+      skills: ['nope', 'kubernetes'],
       experience: 'gone',
       luminas: ['ghost']
     });
@@ -118,7 +118,7 @@ describe('saved loadout', () => {
     await useLoadout.persist.rehydrate();
     const s = useLoadout.getState();
     expect(s.pictos).toEqual([null, 'leadership', null]);
-    expect(s.skills).toEqual([null, 'react', null, null, null, null]);
+    expect(s.skills).toEqual([null, 'kubernetes', null, null, null, null]);
     expect(s.experience).toBe(data.EXPERIENCES[0].id);
     expect(s.luminas).toEqual([]);
   });
@@ -127,7 +127,7 @@ describe('saved loadout', () => {
     localStorage.setItem(
       KEY,
       JSON.stringify({
-        state: { pictos: ['music', null, null], skills: [], experience: 'coinhouse' },
+        state: { pictos: ['music', null, null], skills: [], experience: 'capgemini' },
         version: 1
       })
     );
@@ -141,7 +141,7 @@ describe('saved loadout', () => {
     save({
       pictos: [null, null, null],
       skills: [],
-      experience: 'podspace',
+      experience: 'veolia',
       luminas: ['music', 'sports', 'music']
     });
     const { useLoadout, data } = await loadStore();
@@ -152,7 +152,7 @@ describe('saved loadout', () => {
   });
 
   it('drops a paid Lumina whose picto the save also equips, since that one is free', async () => {
-    save({ pictos: ['music', null, null], skills: [], experience: 'podspace', luminas: ['music'] });
+    save({ pictos: ['music', null, null], skills: [], experience: 'veolia', luminas: ['music'] });
     const { useLoadout } = await loadStore();
     await useLoadout.persist.rehydrate();
     expect(useLoadout.getState().luminas).toEqual([]);
@@ -161,18 +161,18 @@ describe('saved loadout', () => {
   it('keeps an item equipped once when a save repeats it', async () => {
     save({
       pictos: ['music', 'music', null],
-      skills: ['react', 'react'],
-      experience: 'podspace',
+      skills: ['kubernetes', 'kubernetes'],
+      experience: 'veolia',
       luminas: []
     });
     const { useLoadout } = await loadStore();
     await useLoadout.persist.rehydrate();
     expect(useLoadout.getState().pictos).toEqual(['music', null, null]);
-    expect(useLoadout.getState().skills.slice(0, 2)).toEqual(['react', null]);
+    expect(useLoadout.getState().skills.slice(0, 2)).toEqual(['kubernetes', null]);
   });
 
   it('does not read the browser storage before it is rehydrated, so the server render and hydration match', async () => {
-    save({ pictos: ['music', null, null], skills: [], experience: 'coinhouse', luminas: [] });
+    save({ pictos: ['music', null, null], skills: [], experience: 'capgemini', luminas: [] });
     const { useLoadout, data } = await loadStore();
     expect(useLoadout.getState().pictos).toEqual(data.DEFAULT_PICTOS);
     expect(useLoadout.getState().experience).toBe(data.EXPERIENCES[0].id);
@@ -180,10 +180,10 @@ describe('saved loadout', () => {
 
   it('saves only the loadout, under the current version', async () => {
     const { useLoadout } = await loadStore();
-    useLoadout.getState().equipExperience('coinhouse');
+    useLoadout.getState().equipExperience('capgemini');
     const saved = JSON.parse(localStorage.getItem(KEY)!) as { state: object; version: number };
     expect(saved.version).toBe(2);
     expect(Object.keys(saved.state).sort()).toEqual(['experience', 'luminas', 'pictos', 'skills']);
-    expect(saved.state).toMatchObject({ experience: 'coinhouse' });
+    expect(saved.state).toMatchObject({ experience: 'capgemini' });
   });
 });

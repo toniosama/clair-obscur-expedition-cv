@@ -26,7 +26,6 @@ const POSITIONS: Experience[] = [
     company: 'Capgemini',
     logo: { src: publicUrl('ui/logos/capgemini.svg') },
     start: '2026-05',
-    figure: { value: '2,000+', label: 'Sessions' },
     highlights: [
       'Gestion de repositories et pipelines Azure DevOps pour les intégrations et déploiements continus',
       'Gestion de modules Terraform pour provisionner et maintenir les ressources Azure.',
@@ -34,20 +33,7 @@ const POSITIONS: Experience[] = [
       'Administration de PostgreSQL et MySQL Flexible Server et automatisation des opérations de reprise',
       'Mise en œuvre de Private Endpoints, Private DNS Zones, VNets et règles de sécurité'
     ],
-    stack: [
-      'kubernetes',
-      'azure',
-      'terraform',
-      'postgres',
-      'aws',
-      'elk',
-      'cybersecurity',
-      'devops',
-      'aks',
-      'cosmosdb',
-      'ansible',
-      'jenkins'
-    ]
+    stack: ['kubernetes', 'azure', 'terraform', 'postgres', 'aws', 'elk', 'aks', 'ansible', 'jenkins']
   },
   {
     id: 'aleysia',
@@ -59,11 +45,11 @@ const POSITIONS: Experience[] = [
     figure: { value: '200', label: 'Customers' },
     highlights: [
       'Apporter une expertise sur la philosophie DevOps à mettre en œuvre',
-	  'Participer à l’automatisation, au déploiement et à l’intégration des applications (CI/CD)',
-	  'Participer à l’optimisation continue de l’infrastructure : sécurité, performance',
-	  'Participer au monitoring de l’infrastructure'
+      'Participer à l’automatisation, au déploiement et à l’intégration des applications (CI/CD)',
+      'Participer à l’optimisation continue de l’infrastructure : sécurité, performance',
+      'Participer au monitoring de l’infrastructure'
     ],
-    stack: ['jenkins', 'gitlab', 'ansible', 'postgres', 'vsphere', 'elk', 'cybersecurity', 'devops', 'portainer', 'vmware']
+    stack: ['jenkins', 'gitlab', 'ansible', 'postgres', 'vsphere', 'elk', 'portainer', 'vmware']
   },
   {
     id: 'veolia',
@@ -75,14 +61,14 @@ const POSITIONS: Experience[] = [
     figure: { value: '80%', label: 'Coverage' },
     highlights: [
       'Migration des applications et services On-prem vers le Cloud GCP',
-	  'Reconstruction des VM Bastion',
-	  'Création et gestion des templates + blueprints VMWare',
-	  'Hardening OS: Firewall, sécuration SSH, fail2ban, sécurisation FS, VG',
-	  'Déploiement automatisé avec Puppet + Terraform',
-	  'Gestion des VM et BDD sur GCP',
-	  'Déploiement l’EDR Crowd Strike sur Linux + Windows',
-	  'Supervision Centreon via Nagios',
-	  'Gestion du VPN nomade et site2site'
+      'Reconstruction des VM Bastion',
+      'Création et gestion des templates + blueprints VMWare',
+      'Hardening OS: Firewall, sécuration SSH, fail2ban, sécurisation FS, VG',
+      'Déploiement automatisé avec Puppet + Terraform',
+      'Gestion des VM et BDD sur GCP',
+      'Déploiement l’EDR Crowd Strike sur Linux + Windows',
+      'Supervision Centreon via Nagios',
+      'Gestion du VPN nomade et site2site'
     ],
     stack: ['kubernetes', 'terraform', 'docker', 'gcp', 'crowdstrike', 'puppet']
   },
@@ -96,20 +82,20 @@ const POSITIONS: Experience[] = [
     freelance: true,
     highlights: [
       'Pilotage de l’équipe Infrastructures, Cloud et Cybersécurité',
-	  'Infogérance du parc informatique de 1700 VM Linux + Windows',
-	  'Approvisionnement, installation et configuration des serveurs',
-	  'Virtualisation et conteneurisation',
-	  'Participation à l’automatisation et au déploiement CI/CD',
-	  'Gestion du Firewall et VLAN',
-	  'Gestion des playbooks Ansible et jobs Jenkins',
-	  'Suivi des CVE, patch de sécurité OS + Middlewares',
-	  'Déploiement et maintenance de l’EDR',
-	  'Supervision et monitoring des performances ',
-	  'Optimisation de l’infrastructure: consommation + performance'
+      'Infogérance du parc informatique de 1700 VM Linux + Windows',
+      'Approvisionnement, installation et configuration des serveurs',
+      'Virtualisation et conteneurisation',
+      'Participation à l’automatisation et au déploiement CI/CD',
+      'Gestion du Firewall et VLAN',
+      'Gestion des playbooks Ansible et jobs Jenkins',
+      'Suivi des CVE, patch de sécurité OS + Middlewares',
+      'Déploiement et maintenance de l’EDR',
+      'Supervision et monitoring des performances ',
+      'Optimisation de l’infrastructure: consommation + performance'
     ],
-    stack: ['ansible', 'jenkins', 'docker', 'gitlab', 'postgres', 'vsphere', 'elk', 'cybersecurity', 'devops', 'portainer', 'vmware']
+    stack: ['ansible', 'jenkins', 'docker', 'gitlab', 'postgres', 'vsphere', 'elk', 'portainer', 'vmware']
   },
-  {
+  /*{
     id: 'edf-app',
     title: 'Ingénieur applicatif',
     company: 'EDF',
@@ -119,18 +105,18 @@ const POSITIONS: Experience[] = [
     figure: { value: '16', label: 'React' },
     highlights: [
       'Analyse des besoins métier et planification des étapes de BUILD',
-	  'Suivi, réception et validation des livraisons TMA',
-	  'Déploiement automatisé et ordonnancement des tâches',
-	  'Qualification et validation des pipelines CI/CD',
-	  'Gestion des playbooks Ansible et orchestrer des jobs Jenkins',
-	  'Rédaction des scénarios de tests',
-	  'Participation aux recettes et accompagnement du métier',
-	  'Support N3 auprès des utilisateurs',
-	  'Accompagnement lors du déploiement de l’application',
-	  'Maintenance applicative et évolutive'
+      'Suivi, réception et validation des livraisons TMA',
+      'Déploiement automatisé et ordonnancement des tâches',
+      'Qualification et validation des pipelines CI/CD',
+      'Gestion des playbooks Ansible et orchestrer des jobs Jenkins',
+      'Rédaction des scénarios de tests',
+      'Participation aux recettes et accompagnement du métier',
+      'Support N3 auprès des utilisateurs',
+      'Accompagnement lors du déploiement de l’application',
+      'Maintenance applicative et évolutive'
     ],
-    stack: ['ansible', 'jenkins', 'docker', 'gitlab', 'postgres', 'vsphere', 'elk', 'cybersecurity', 'devops', 'portainer', 'vmware']
-  },
+    stack: ['ansible', 'jenkins', 'docker', 'gitlab', 'postgres', 'vsphere', 'elk', 'portainer', 'vmware']
+  },*/
   {
     id: 'nextlane',
     title: 'Backoffice N2',
@@ -140,10 +126,10 @@ const POSITIONS: Experience[] = [
     end: '2020-05',
     highlights: [
       'Prise en charge les demandes clients escaladées par les conseillers support front office et des demandes remontées par les partenaires internationaux.',
-	  'Analyser, résoudre les demandes, établir le diagnostic en cas de bug.',
-	  'Qualification les bugs, détection les urgences et les risques.',
-	  'Rédaction des documentations, FAQ, newsletters client.',
-	  'Alimentation la base de connaissance de la hotline.'
+      'Analyser, résoudre les demandes, établir le diagnostic en cas de bug.',
+      'Qualification les bugs, détection les urgences et les risques.',
+      'Rédaction des documentations, FAQ, newsletters client.',
+      'Alimentation la base de connaissance de la hotline.'
     ],
     stack: ['sqlserver', 'redhat', 'unix', 'oracle', 'zendesk']
   }
