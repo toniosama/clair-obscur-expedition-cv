@@ -57,10 +57,11 @@ describe('the skill tree', () => {
 });
 
 describe('the skills', () => {
-  it('count plain SQL from the relational databases the positions used', () => {
-    const sql = skillById('sql');
-    for (const db of ['postgres', 'mysql'] as const)
-      expect(sql.level).toBeGreaterThanOrEqual(skillById(db).level);
+  it('are at level 3 unless the CV rates them higher', () => {
+    expect(skillById('grafana').level).toBe(3);
+    expect(skillById('helm').level).toBe(4);
+    expect(skillById('kubernetes').level).toBe(5);
+    for (const s of SKILLS) expect([3, 4, 5]).toContain(s.level);
   });
 
   it('equip the platform core by default, each once', () => {

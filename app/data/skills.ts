@@ -1,4 +1,4 @@
-import { EXPERIENCES, monthsAcross, yearsOf } from './experiences';
+import { EXPERIENCES } from './experiences';
 import type { L } from './i18n';
 import { TECH, type Tech, type TechId } from './tech';
 import { UI, usedAt } from './ui';
@@ -20,7 +20,7 @@ export interface Skill {
   id: TechId;
   name: string;
   category: SkillCategory;
-  // Years of professional use across the positions that list it; 1 for techs no position lists.
+  // Self-assessed level, in years (LEVELS).
   level: number;
   usedAt: string[];
 }
@@ -70,17 +70,57 @@ const CV: [TechId, SkillCategory][] = [
   ['mongodb', 'databases'],
   ['cosmosdb', 'databases']
 ];
-// Plain SQL comes with every relational database a position used.
-const IMPLIES: Partial<Record<TechId, TechId[]>> = { sql: ['postgres', 'mysql'] };
+// Self-assessed levels, in years: 3 unless listed here.
+const DEFAULT_LEVEL = 3;
+const LEVELS: Partial<Record<TechId, number>> = {
+  ...Object.fromEntries(
+    (
+      [
+        'argocd',
+        'cosmosdb',
+        'centreon',
+        'crowdstrike',
+        'gcp',
+        'graphql',
+        'helm',
+        'mongodb',
+        'opentelemetry',
+        'puppet'
+      ] as TechId[]
+    ).map((id) => [id, 4])
+  ),
+  ...Object.fromEntries(
+    (
+      [
+        'ansible',
+        'aws',
+        'azure',
+        'bash',
+        'docker',
+        'elk',
+        'istio',
+        'jenkins',
+        'kubernetes',
+        'linux',
+        'mysql',
+        'oracle',
+        'portainer',
+        'postgres',
+        'prometheus',
+        'python',
+        'redhat'
+      ] as TechId[]
+    ).map((id) => [id, 5])
+  )
+};
 
 export const SKILLS: Skill[] = CV.map(([id, category]) => {
-  const ids = [id, ...(IMPLIES[id] ?? [])];
-  const positions = EXPERIENCES.filter((e) => e.stack.some((t) => ids.includes(t)));
+  const positions = EXPERIENCES.filter((e) => e.stack.includes(id));
   return {
     id,
     name: TECH[id].name,
     category,
-    level: yearsOf(monthsAcross(positions)),
+    level: LEVELS[id] ?? DEFAULT_LEVEL,
     usedAt: positions.map((e) => e.company)
   };
 });
