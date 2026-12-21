@@ -31,7 +31,7 @@ describe('CHARACTER stats', () => {
     const [{ CHARACTER }, { EXPERIENCES, monthsOf }] = await at('2026-10-19T12:00:00', () =>
       Promise.all([import('./character'), import('./experiences')])
     );
-    const health = Number(CHARACTER.combat.find((s) => s.label === 'Health')?.value);
+    const health = Number(CHARACTER.combat.find((s) => s.id === 'health')?.value);
     const months = EXPERIENCES.map(monthsOf);
     // At least the longest position, at most all of them added up (less when positions overlap).
     expect(health).toBeGreaterThanOrEqual(Math.max(...months));
@@ -44,6 +44,6 @@ describe('CHARACTER stats', () => {
       Promise.all([import('./character'), import('./experiences')])
     );
     const companies = new Set(EXPERIENCES.map((e) => e.company)).size;
-    expect(CHARACTER.combat.find((s) => s.label === 'Companies')?.value).toBe(String(companies));
+    expect(CHARACTER.combat.find((s) => s.id === 'companies')?.value).toBe(String(companies));
   });
 });

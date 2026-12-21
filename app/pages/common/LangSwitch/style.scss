@@ -1,0 +1,53 @@
+@layer components {
+  .LangSwitch {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+    // Above the start screen (z-index 100) and the rotate screen.
+    z-index: 1000;
+    display: flex;
+    border: 1.5px solid var(--ui-line);
+    background: rgb(7 7 7 / 0.72);
+    box-shadow:
+      inset 0 0 0 1.5px #0a0a08,
+      inset 0 0 0 2.5px rgb(167 165 154 / 0.3);
+    font-family: var(--font-label);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    user-select: none;
+  }
+
+  .LangSwitch-option {
+    min-width: 46px;
+    padding: 6px 12px 5px 14px;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1;
+    color: #a7a59a;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    transition:
+      color 0.15s,
+      background-color 0.15s;
+
+    & + & {
+      border-left: 1.5px solid var(--ui-line);
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: var(--ui-gold-name);
+      outline: none;
+    }
+
+    &[aria-pressed='true'] {
+      color: var(--ui-gold-name);
+      background: rgb(200 187 141 / 0.2);
+    }
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--ui-gold);
+    }
+  }
+}

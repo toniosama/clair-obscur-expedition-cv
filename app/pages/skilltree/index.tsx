@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import KeyHint from '~/components/ui-kit/KeyHint';
-import { TREE, careerYears, treeLinks } from '~/data';
+import { TREE, UI, careerYears, treeLinks } from '~/data';
 
 import useArrowNav from '../common/useArrowNav';
+import useT from '../common/useT';
 import NodeTooltip from './NodeTooltip';
 import SkillPoints from './SkillPoints';
 import TreeNode from './TreeNode';
@@ -17,6 +18,7 @@ const at = (col: number, row: number) => ({ x: GRID.x + col * GRID.dx, y: GRID.y
 
 const SkillTreePage = () => {
   const navigate = useNavigate();
+  const t = useT();
   const [hovered, setHovered] = useState<string | null>(null);
   const shown = TREE.find((n) => n.id === hovered) ?? null;
   useArrowNav('[data-tree]');
@@ -69,7 +71,7 @@ const SkillTreePage = () => {
         })}
       </svg>
 
-      <ul aria-label="Skill tree">
+      <ul aria-label={t(UI.skillTree)}>
         {TREE.map((node) => {
           const p = at(node.col, node.row);
           return (
@@ -92,7 +94,7 @@ const SkillTreePage = () => {
 
       <div className="Screen-hints absolute left-[1965px] top-[1293px]">
         <button type="button" className="contents" onClick={() => void navigate('/skills')}>
-          <KeyHint keyLabel="B" tone="b" label="Back" />
+          <KeyHint keyLabel="B" tone="b" label={t(UI.back)} />
         </button>
       </div>
     </>

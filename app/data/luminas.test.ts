@@ -13,12 +13,12 @@ describe('luminaCost', () => {
 
 describe('luminaPointsSpent', () => {
   it('adds up the active Luminas', () => {
-    const cost = luminaCost(pictoById('music')) + luminaCost(pictoById('sports'));
-    expect(luminaPointsSpent(['music', 'sports'], [])).toBe(cost);
+    const cost = luminaCost(pictoById('incident')) + luminaCost(pictoById('observability'));
+    expect(luminaPointsSpent(['incident', 'observability'], [])).toBe(cost);
   });
 
   it('charges nothing for an equipped picto’s Lumina', () => {
-    expect(luminaPointsSpent(['music'], ['music', null, null])).toBe(0);
+    expect(luminaPointsSpent(['incident'], ['incident', null, null])).toBe(0);
   });
 
   it('has a budget that cannot hold every Lumina at once, so the screen is a choice', () => {

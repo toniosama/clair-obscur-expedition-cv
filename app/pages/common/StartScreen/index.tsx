@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import { BUILD, CHARACTER, EXPEDITION } from '~/data';
+import { BUILD, CHARACTER, EXPEDITION, UI } from '~/data';
 
 import { clipsProgress } from '../Character/clips';
+import useT from '../useT';
 import ExpeditionLogo from './ExpeditionLogo';
 import TitleParticles from './TitleParticles';
 import './style.scss';
@@ -30,6 +31,7 @@ const CLIP_WEIGHT = 18;
 // or tap enters the overview. While it is up, data-start keeps the menu behind it from being painted.
 const StartScreen = () => {
   const navigate = useNavigate();
+  const t = useT();
   const [phase, setPhase] = useState<Phase>('loading');
   const [share, setShare] = useState(0);
 
@@ -68,6 +70,8 @@ const StartScreen = () => {
     };
     // Captured before the screens' shortcuts, so no key reaches the menu behind while this screen is up.
     const onKey = (event: KeyboardEvent) => {
+      // The language switch stays usable from the keyboard.
+      if (event.target instanceof Element && event.target.closest('[data-lang-switch]')) return;
       event.stopImmediatePropagation();
       event.preventDefault();
       enter();
@@ -85,7 +89,7 @@ const StartScreen = () => {
       className={`StartScreen${phase === 'leaving' ? ' StartScreen--leaving' : ''}`}
       role="dialog"
       aria-modal
-      aria-label="Start screen"
+      aria-label={t(UI.startScreen)}
     >
       <div className="StartScreen-smoke" aria-hidden />
       <TitleParticles />
@@ -100,13 +104,13 @@ const StartScreen = () => {
       <div
         className={`StartScreen-loading${phase === 'loading' ? '' : ' StartScreen-loading--done'}`}
         role="progressbar"
-        aria-label="Loading"
+        aria-label={t(UI.loading)}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(share * 100)}
       >
         <span className="StartScreen-loadingLabel">
-          Loading <span className="StartScreen-loadingValue">{Math.round(share * 100)}%</span>
+          {t(UI.loading)} <span className="StartScreen-loadingValue">{Math.round(share * 100)}%</span>
         </span>
         <span className="StartScreen-loadingTrack">
           <span className="StartScreen-loadingFill" style={{ transform: `scaleX(${share})` }} />
@@ -116,7 +120,7 @@ const StartScreen = () => {
         className={`StartScreen-prompt${phase === 'loading' ? '' : ' StartScreen-prompt--shown'}`}
         aria-live="polite"
       >
-        {phase === 'loading' ? '' : 'Press Any Button'}
+        {phase === 'loading' ? '' : t(UI.pressAnyButton)}
       </p>
       <span className="StartScreen-build" aria-hidden>
         {BUILD}

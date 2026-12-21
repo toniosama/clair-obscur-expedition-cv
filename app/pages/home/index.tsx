@@ -6,7 +6,7 @@ import SelectFx from '~/components/ui-kit/SelectFx';
 import TextureMainPicto from '~/components/ui-kit/TextureMainPicto';
 import TextureMainSkill from '~/components/ui-kit/TextureMainSkill';
 import TextureMainWeapon from '~/components/ui-kit/TextureMainWeapon';
-import { EXPERIENCES, GITHUB_URL, LINKEDIN_URL, monthsOf, pictoById, skillById } from '~/data';
+import { EXPERIENCES, GITHUB_URL, LINKEDIN_URL, UI, monthsOf, pictoById, skillById, slotLabel } from '~/data';
 
 import CompanyLogo from '../common/CompanyLogo';
 import GitHubMark from '../common/GitHubMark';
@@ -19,6 +19,7 @@ import type { StageContext } from '../common/StageLayout';
 import TechIcon from '../common/TechIcon';
 import useLoadout from '../common/store/useLoadout';
 import useArrowNav from '../common/useArrowNav';
+import useT from '../common/useT';
 
 // Picto slots measured on the video: all three share the unselected slot's box (x 108, 522 wide). The first one
 // looked wider in the capture only because it was selected (grown 1.1).
@@ -33,6 +34,7 @@ const SKILL_STEP = { x: 413.5, y: 82.5 };
 
 const Home = () => {
   const { from } = useOutletContext<StageContext>();
+  const t = useT();
   const [active, setActive] = useState<string | null>(null);
   const experienceRef = useRef<HTMLAnchorElement>(null);
   const pictoRef = useRef<HTMLAnchorElement>(null);
@@ -62,7 +64,7 @@ const Home = () => {
   return (
     <>
       <SectionTitle x={163} y={760}>
-        Experience
+        {t(UI.experience)}
       </SectionTitle>
       <Link
         ref={experienceRef}
@@ -81,23 +83,23 @@ const Home = () => {
         }
         {...activeProps('experience')}
       >
-        <span className="sr-only">Experience: </span>
+        <span className="sr-only">{t(UI.experience)}: </span>
         <div className="Screen-slide">
           <TextureMainWeapon
             icon={<CompanyLogo experience={current} />}
             level={monthsOf(current)}
-            levelLabel="Months"
+            levelLabel={t(UI.months)}
           >
-            {current.title}
+            {t(current.title)}
           </TextureMainWeapon>
         </div>
         <SelectFx kind="weapon" active={active === 'experience'} grow={1.1} />
       </Link>
 
       <SectionTitle x={163} y={956}>
-        Pictos
+        {t(UI.pictos)}
       </SectionTitle>
-      <ul aria-label="Pictos">
+      <ul aria-label={t(UI.pictos)}>
         {PICTO_SLOTS.map((slot, i) => {
           const picto = pictos[i];
           const id = `picto-${i}`;
@@ -120,15 +122,18 @@ const Home = () => {
                 }
                 {...activeProps(id)}
               >
-                <span className="sr-only">{picto ? 'Picto: ' : 'Empty picto slot'}</span>
+                <span className="sr-only">
+                  {picto ? `${t(UI.picto)}: ` : t(slotLabel(UI.pictoSlot, i + 1, null))}
+                </span>
                 <div className="Screen-slide">
                   {picto ? (
                     <TextureMainPicto
                       width={slot.width}
                       icon={<Glyph element={picto.element} />}
                       level={picto.level}
+                      levelLabel={t(UI.level)}
                     >
-                      {picto.name}
+                      {t(picto.name)}
                     </TextureMainPicto>
                   ) : (
                     <TextureMainPicto variant="empty" width={slot.width} />
@@ -142,9 +147,9 @@ const Home = () => {
       </ul>
 
       <SectionTitle x={856} y={1048}>
-        Skills
+        {t(UI.skills)}
       </SectionTitle>
-      <ul aria-label="Skills">
+      <ul aria-label={t(UI.skills)}>
         {skills.map((skill, i) => {
           const id = `skill-${i}`;
           // The active Skill goes under its neighbours (zIndex 0) so its smear slides under the left
@@ -169,7 +174,9 @@ const Home = () => {
                 }
                 {...activeProps(id)}
               >
-                <span className="sr-only">{skill ? 'Skill: ' : 'Empty skill slot'}</span>
+                <span className="sr-only">
+                  {skill ? `${t(UI.skill)}: ` : t(slotLabel(UI.skillSlot, i + 1, null))}
+                </span>
                 <div className="Screen-slide">
                   {skill ? (
                     <TextureMainSkill icon={<TechIcon id={skill.id} />} level={skill.level}>
@@ -207,7 +214,7 @@ const Home = () => {
       <Luminas />
 
       <div className="Screen-hints absolute left-[1965px] top-[1299px]">
-        <KeyHint keyLabel="A" tone="a" label="Select" />
+        <KeyHint keyLabel="A" tone="a" label={t(UI.select)} />
       </div>
     </>
   );

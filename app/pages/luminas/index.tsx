@@ -9,7 +9,9 @@ import {
   LUMINA_POINTS,
   type LuminaCategory,
   type Picto,
+  UI,
   luminaCost,
+  luminaLabel,
   luminaPointsSpent,
   pictoById
 } from '~/data';
@@ -24,6 +26,7 @@ import Tooltip from '../common/Tooltip';
 import enterHotkey from '../common/enterHotkey';
 import useLoadout from '../common/store/useLoadout';
 import useSort, { type SortOption } from '../common/useSort';
+import useT from '../common/useT';
 import PictoDetails from '../pictos/PictoDetails';
 import EditPictos from './EditPictos';
 import LuminaPoints from './LuminaPoints';
@@ -43,12 +46,17 @@ const GRID = { firstRow: 400, pitch: 70 };
 const TOOLTIP_X = 1320;
 
 const SORTS: SortOption<Picto>[] = [
-  { label: 'Alphabetical', compare: (a, b) => a.name.localeCompare(b.name), descending: false },
-  { label: 'Cost', compare: (a, b) => luminaCost(a) - luminaCost(b), descending: true }
+  {
+    label: UI.alphabetical,
+    compare: (a, b, lang) => a.name[lang].localeCompare(b.name[lang], lang),
+    descending: false
+  },
+  { label: UI.cost, compare: (a, b) => luminaCost(a) - luminaCost(b), descending: true }
 ];
 
 const LuminasPage = () => {
   const navigate = useNavigate();
+  const t = useT();
   const pictos = useLoadout((s) => s.pictos);
   const active = useLoadout((s) => s.luminas);
   const toggle = useLoadout((s) => s.toggleLumina);
@@ -101,7 +109,7 @@ const LuminasPage = () => {
 
   return (
     <>
-      <SortTitle title="Luminas" sort={sort} />
+      <SortTitle title={t(UI.luminas)} sort={sort} />
       <LuminaTabs
         tabs={TABS}
         current={tab}
@@ -112,7 +120,7 @@ const LuminasPage = () => {
       />
 
       <PlateGrid
-        label="Luminas"
+        label={t(UI.luminas)}
         items={items}
         layout={layout}
         hovered={hovered}
@@ -120,7 +128,7 @@ const LuminasPage = () => {
         onPick={(i) => toggle(items[i].id)}
         variant={(p) => (isActive(p) ? 'selected' : 'normal')}
         itemLabel={(p) =>
-          `${p.name}, cost ${luminaCost(p)}${isFree(p) ? ', from an equipped picto' : isActive(p) ? ', active' : ''}`
+          t(luminaLabel(t(p.name), luminaCost(p), isFree(p) ? 'free' : isActive(p) ? 'active' : null))
         }
         icon={(p) => <Glyph element={p.element} muted={!affordable(p)} />}
         portrait={(p) => (isActive(p) ? <Portrait /> : undefined)}
@@ -131,8 +139,8 @@ const LuminasPage = () => {
         )}
       >
         {(p) => (
-          <Label size={p.name.length > 12 ? 23 : 26} className="block" style={nameStyle(p)}>
-            {p.name}
+          <Label size={t(p.name).length > 12 ? 23 : 26} className="block" style={nameStyle(p)}>
+            {t(p.name)}
           </Label>
         )}
       </PlateGrid>
@@ -158,7 +166,7 @@ const LuminasPage = () => {
                 icon={<Glyph element={p.element} />}
                 aside={<Num size={30}>{luminaCost(p)}</Num>}
               >
-                <Label size={30}>{p.name}</Label>
+                <Label size={30}>{t(p.name)}</Label>
               </TextureLuminasRow>
             );
           })}
@@ -168,19 +176,19 @@ const LuminasPage = () => {
 
       <div className="Screen-hints absolute left-[1480px] top-[1300px] gap-[36px] [&_.KeyHint]:text-[26px] [&_.KeyHint-key]:size-[34px]">
         <button type="button" className="contents" onClick={reset}>
-          <KeyHint keyLabel="Y" tone="y" label="Reset" />
+          <KeyHint keyLabel="Y" tone="y" label={t(UI.reset)} />
         </button>
         {shown && !isFree(shown) && (
           <button type="button" className="contents" onClick={() => toggle(shown.id)}>
             <KeyHint
               keyLabel="A"
               tone="a"
-              label={isActive(shown) ? 'Deactivate Lumina' : 'Activate Lumina'}
+              label={t(isActive(shown) ? UI.deactivateLumina : UI.activateLumina)}
             />
           </button>
         )}
         <button type="button" className="contents" onClick={() => void navigate('/overview')}>
-          <KeyHint keyLabel="B" tone="b" label="Back" />
+          <KeyHint keyLabel="B" tone="b" label={t(UI.back)} />
         </button>
       </div>
     </>

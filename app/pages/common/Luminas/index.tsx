@@ -5,13 +5,14 @@ import SelectFx from '~/components/ui-kit/SelectFx';
 import TextureLowerPanel from '~/components/ui-kit/TextureLowerPanel';
 import TextureLuminas from '~/components/ui-kit/TextureLuminas';
 import TextureLuminasRow from '~/components/ui-kit/TextureLuminas/TextureLuminasRow';
-import { LUMINA_POINTS, luminaCost, luminaPointsSpent, pictoById } from '~/data';
+import { LUMINA_POINTS, UI, luminaCost, luminaPointsSpent, pictoById } from '~/data';
 
 import CardTitle from '../CardTitle';
 import Glyph from '../Glyph';
 import Label from '../Label';
 import Num from '../Num';
 import useLoadout from '../store/useLoadout';
+import useT from '../useT';
 import './style.scss';
 
 // As in the game: points spent over the budget, then the active Luminas with their cost; the gold dot marks the ones
@@ -20,6 +21,7 @@ const HEADER = { width: 470, height: 84 };
 const ROWS = 3;
 
 const Luminas = () => {
+  const t = useT();
   const pictos = useLoadout((s) => s.pictos);
   const active = useLoadout((s) => s.luminas);
   const equipped = pictos.filter((id) => id !== null);
@@ -33,7 +35,7 @@ const Luminas = () => {
       data-nav
       className={`Luminas Screen-item ${selected ? 'Screen-item--active' : ''}`}
       style={{ '--slide': '0px', '--sel-scale': 1.03 } as React.CSSProperties}
-      aria-label="Luminas"
+      aria-label={t(UI.luminas)}
       onMouseEnter={on}
       onMouseLeave={off}
       onFocus={on}
@@ -45,7 +47,7 @@ const Luminas = () => {
             className="absolute left-[-10px] top-0"
             title={
               <CardTitle size={45} className="relative top-[-5px] pl-[52px]" style={{ color: '#d6d0c2' }}>
-                Luminas
+                {t(UI.luminas)}
               </CardTitle>
             }
             counter={
@@ -62,7 +64,7 @@ const Luminas = () => {
                 icon={<Glyph element={p.element} />}
                 aside={<Num size={30}>{luminaCost(p)}</Num>}
               >
-                <Label size={32}>{p.name}</Label>
+                <Label size={32}>{t(p.name)}</Label>
               </TextureLuminasRow>
             ))}
           </TextureLuminas>

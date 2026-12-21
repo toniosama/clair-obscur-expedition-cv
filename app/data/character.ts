@@ -20,8 +20,7 @@ const age = (now: Date) => {
   };
 };
 
-// Combat stats: Health and Attack Power keep the game's names where the match is obvious; the others are renamed to
-// what they really are. `hint` is shown on hover.
+// Combat stats: Health keeps the game's name; the others are what a platform engineer counts. `hint` is shown on hover.
 const HEALTH = monthsAcross(EXPERIENCES);
 const { level, days, year } = age(new Date());
 
@@ -31,19 +30,44 @@ export const CHARACTER = {
   xp: { value: days, max: year },
   health: { value: HEALTH, max: HEALTH },
   combat: [
-    { label: 'Health', value: String(HEALTH), hint: 'Months of professional experience' },
-    { label: 'Companies', value: String(companyCount), hint: 'Companies worked for' },
-    { label: 'Attack Power', value: '200', hint: 'Paying customers of AwesomeApps' },
-    { label: 'Teams Led', value: '19', hint: 'Front-end team at SAP, Coinhouse, Podspace' },
-    { label: 'Devs Coached', value: '9', hint: 'Developers coached at Coinhouse' }
+    {
+      id: 'health',
+      label: { fr: 'Santé', en: 'Health' },
+      value: String(HEALTH),
+      hint: { fr: 'Mois d’expérience professionnelle', en: 'Months of professional experience' }
+    },
+    {
+      id: 'companies',
+      label: { fr: 'Entreprises', en: 'Companies' },
+      value: String(companyCount),
+      hint: { fr: 'Entreprises pour lesquelles j’ai travaillé', en: 'Companies worked for' }
+    },
+    {
+      id: 'vms',
+      label: { fr: 'VM gérées', en: 'VMs managed' },
+      value: '1700',
+      hint: { fr: 'VM Linux + Windows infogérées chez EDF', en: 'Linux + Windows VMs managed at EDF' }
+    },
+    {
+      id: 'customers',
+      label: { fr: 'Clients', en: 'Customers' },
+      value: '200',
+      hint: { fr: 'Clients accompagnés chez Aleysia', en: 'Customers supported at Aleysia' }
+    },
+    {
+      id: 'clouds',
+      label: { fr: 'Clouds', en: 'Clouds' },
+      value: '3',
+      hint: { fr: 'Azure, Google Cloud et AWS', en: 'Azure, Google Cloud and AWS' }
+    }
   ],
-  // The radar's five attributes, in its vertex order: top, then clockwise.
+  // The radar's five attributes, in its vertex order: top, then clockwise. The SRE's five: reliability leads.
   attributes: [
-    { label: 'Vitality', value: 35 },
-    { label: 'Might', value: 24 },
-    { label: 'Agility', value: 31 },
-    { label: 'Defense', value: 22 },
-    { label: 'Luck', value: 26 }
+    { label: { fr: 'Fiabilité', en: 'Reliability' }, value: 35 },
+    { label: { fr: 'Automatisation', en: 'Automation' }, value: 32 },
+    { label: { fr: 'Observabilité', en: 'Observability' }, value: 28 },
+    { label: { fr: 'Sécurité', en: 'Security' }, value: 22 },
+    { label: { fr: 'Résilience', en: 'Resilience' }, value: 30 }
   ]
 };
 

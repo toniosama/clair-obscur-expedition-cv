@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 
+import { pageMeta } from '~/data';
+
 import Character from '../Character';
 import CharacterStats from '../CharacterStats';
+import LangSwitch from '../LangSwitch';
 import Petals from '../Petals';
 import RotateScreen from '../RotateScreen';
 import Stage from '../Stage';
+import useLang, { restoreLang } from '../store/useLang';
 import useLoadout from '../store/useLoadout';
-import { routeOf, shotOf } from './screen';
+import { PAGE_OF, routeOf, shotOf } from './screen';
 
 export interface StageContext {
   from: string;
@@ -25,7 +29,16 @@ const StageLayout = () => {
   // The saved loadout is applied after mount, so the server render and hydration both use the default one.
   useEffect(() => {
     void useLoadout.persist.rehydrate();
+    void restoreLang();
   }, []);
+
+  // The document follows the language: <html lang>, and the tab's title (the route's own `meta` is static, in the
+  // default language).
+  const lang = useLang((s) => s.lang);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = String(pageMeta(PAGE_OF[pathname] ?? 'overview', lang)[0].title);
+  }, [lang, pathname]);
 
   const shot = shotOf(pathname);
 
@@ -44,6 +57,7 @@ const StageLayout = () => {
         <Outlet context={{ from } satisfies StageContext} />
       </Stage>
       <RotateScreen />
+      <LangSwitch />
     </>
   );
 };

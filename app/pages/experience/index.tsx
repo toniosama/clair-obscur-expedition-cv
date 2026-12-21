@@ -8,7 +8,7 @@ import TextureCard from '~/components/ui-kit/TextureCard';
 import TextureEquippedCard from '~/components/ui-kit/TextureEquippedCard';
 import TextureListPanel from '~/components/ui-kit/TextureListPanel';
 import TextureWeaponRows from '~/components/ui-kit/TextureWeaponRows';
-import { EXPERIENCES, type Experience, monthsOf, periodOf } from '~/data';
+import { EXPERIENCES, type Experience, UI, experienceLabel, monthsOf, periodOf } from '~/data';
 
 import CardTitle from '../common/CardTitle';
 import CompanyLogo from '../common/CompanyLogo';
@@ -16,8 +16,10 @@ import Label from '../common/Label';
 import Num from '../common/Num';
 import SortTitle from '../common/SortTitle';
 import enterHotkey from '../common/enterHotkey';
+import useLang from '../common/store/useLang';
 import useLoadout from '../common/store/useLoadout';
 import useSort, { type SortOption } from '../common/useSort';
+import useT from '../common/useT';
 import ExperienceStats from './ExperienceStats';
 import Highlights from './Highlights';
 import MonthsBlock from './MonthsBlock';
@@ -35,16 +37,18 @@ const ROW = {
 // Chronological: by end date, current positions last (first when descending), then by start date.
 const SORTS: SortOption<Experience>[] = [
   {
-    label: 'Chronological',
+    label: UI.chronological,
     compare: (a, b) => (a.end ?? '9999').localeCompare(b.end ?? '9999') || a.start.localeCompare(b.start),
     descending: true
   },
-  { label: 'Duration', compare: (a, b) => monthsOf(a) - monthsOf(b), descending: true },
-  { label: 'Alphabetical', compare: (a, b) => a.company.localeCompare(b.company), descending: false }
+  { label: UI.duration, compare: (a, b) => monthsOf(a) - monthsOf(b), descending: true },
+  { label: UI.alphabetical, compare: (a, b) => a.company.localeCompare(b.company), descending: false }
 ];
 
 const ExperiencePage = () => {
   const navigate = useNavigate();
+  const t = useT();
+  const lang = useLang((s) => s.lang);
   const sort = useSort(EXPERIENCES, SORTS);
   const list = sort.sorted;
   const equippedId = useLoadout((s) => s.experience);
@@ -67,9 +71,9 @@ const ExperiencePage = () => {
   return (
     <>
       <TextureListPanel className="absolute left-[100px] top-[278px]" />
-      <SortTitle title="Experience" sort={sort} />
+      <SortTitle title={t(UI.experience)} sort={sort} />
 
-      <ul aria-label="Experience" onMouseLeave={() => setHovered(null)}>
+      <ul aria-label={t(UI.experience)} onMouseLeave={() => setHovered(null)}>
         {list.map((e, i) => {
           const variant = e.id === current.id ? 'selected' : 'normal';
           const g = ROW[variant];
@@ -91,7 +95,7 @@ const ExperiencePage = () => {
                   } as React.CSSProperties
                 }
                 aria-current={variant === 'selected'}
-                aria-label={`${e.title}, ${e.company}${variant === 'selected' ? ', equipped' : ''}`}
+                aria-label={t(experienceLabel(t(e.title), e.company, variant === 'selected'))}
                 onMouseEnter={() => setHovered(i)}
                 onFocus={() => setHovered(i)}
                 onClick={() => equip(e.id)}
@@ -102,7 +106,7 @@ const ExperiencePage = () => {
                     icon={<CompanyLogo experience={e} />}
                     aside={
                       <span className="flex flex-col items-center">
-                        <Label size={22}>Months</Label>
+                        <Label size={22}>{t(UI.months)}</Label>
                         <Num size={40}>{monthsOf(e)}</Num>
                       </span>
                     }
@@ -121,14 +125,14 @@ const ExperiencePage = () => {
         <div className="absolute left-[14px] top-[-22px] h-[240px] w-[480px]">
           <CardTitle
             as="div"
-            size={shown.title.length > 20 ? 25 : undefined}
+            size={t(shown.title).length > 20 ? 25 : undefined}
             className="absolute left-[62px] top-[40px] whitespace-nowrap"
           >
-            {shown.title}
+            {t(shown.title)}
           </CardTitle>
           <Label as="div" size={20} className="absolute left-[64px] top-[90px]" style={{ opacity: 0.75 }}>
             {shown.company}
-            {shown.freelance ? ' (freelance)' : ''} · {periodOf(shown)}
+            {shown.freelance ? ` (${t(UI.freelance)})` : ''} · {periodOf(shown, lang)}
           </Label>
           <span className="absolute left-[420px] top-[24px]">
             <MonthsBlock months={monthsOf(shown)} />
@@ -140,11 +144,11 @@ const ExperiencePage = () => {
       </TextureCard>
 
       <StackIcons stack={shown.stack} className="absolute left-[790px] top-[580px]" />
-      <Highlights items={shown.highlights} className="absolute left-[150px] top-[870px]" />
+      <Highlights items={t(shown.highlights)} className="absolute left-[150px] top-[870px]" />
 
       <TextureEquippedCard
         className="absolute left-[1830px] top-[918px]"
-        title={<CardTitle size={36}>{current.title}</CardTitle>}
+        title={<CardTitle size={36}>{t(current.title)}</CardTitle>}
         aside={<MonthsBlock months={monthsOf(current)} />}
       >
         <ExperienceStats experience={current} />
@@ -153,11 +157,11 @@ const ExperiencePage = () => {
       <div className="Screen-hints absolute left-[1965px] top-[1293px]">
         {hovered !== null && list[hovered].id !== current.id && (
           <button type="button" className="contents" onClick={() => equip(list[hovered].id)}>
-            <KeyHint keyLabel="A" tone="a" label="Equip" />
+            <KeyHint keyLabel="A" tone="a" label={t(UI.equip)} />
           </button>
         )}
         <button type="button" className="contents" onClick={() => void navigate('/overview')}>
-          <KeyHint keyLabel="B" tone="b" label="Back" />
+          <KeyHint keyLabel="B" tone="b" label={t(UI.back)} />
         </button>
       </div>
     </>

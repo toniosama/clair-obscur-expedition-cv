@@ -1,3 +1,5 @@
+export * from './i18n';
+export * from './ui';
 export * from './tech';
 export * from './experiences';
 export * from './skills';

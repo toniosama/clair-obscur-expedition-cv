@@ -1,4 +1,7 @@
+import { UI } from '~/data';
+
 import IconButton from '../../common/IconButton';
+import useT from '../../common/useT';
 
 // The picto sigil in the game's Edit Pictos button: a cyan crest.
 const PictoSigil = () => (
@@ -15,15 +18,18 @@ const PictoSigil = () => (
 );
 
 // Placed as in the game screenshot (design/luminas-screen.webp), C opens it.
-const EditPictos = ({ onOpen }: { onOpen: () => void }) => (
-  <IconButton
-    icon={<PictoSigil />}
-    keyLabel="C"
-    className="absolute left-[1866px] top-[786px]"
-    onClick={onOpen}
-  >
-    Edit Pictos
-  </IconButton>
-);
+const EditPictos = ({ onOpen }: { onOpen: () => void }) => {
+  const t = useT();
+  return (
+    <IconButton
+      icon={<PictoSigil />}
+      keyLabel="C"
+      className="absolute left-[1866px] top-[786px]"
+      onClick={onOpen}
+    >
+      {t(UI.editPictos)}
+    </IconButton>
+  );
+};
 
 export default EditPictos;

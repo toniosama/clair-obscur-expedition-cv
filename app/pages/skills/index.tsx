@@ -2,7 +2,16 @@ import { useHotkeys } from '@tanstack/react-hotkeys';
 import { useNavigate } from 'react-router';
 
 import KeyHint from '~/components/ui-kit/KeyHint';
-import { SKILLS, SKILL_SLOTS, type Skill, skillById, skillSummary } from '~/data';
+import {
+  SKILLS,
+  SKILL_CATEGORIES,
+  SKILL_SLOTS,
+  type Skill,
+  UI,
+  itemLabel,
+  skillById,
+  skillSummary
+} from '~/data';
 
 import CardTitle from '../common/CardTitle';
 import IconButton from '../common/IconButton';
@@ -17,6 +26,7 @@ import Tooltip from '../common/Tooltip';
 import useLoadout from '../common/store/useLoadout';
 import useSlotPicker from '../common/useSlotPicker';
 import useSort, { type SortOption } from '../common/useSort';
+import useT from '../common/useT';
 import SkillSlot from './SkillSlot';
 import SkillTreeSigil from './SkillTreeSigil';
 
@@ -26,11 +36,13 @@ import SkillTreeSigil from './SkillTreeSigil';
 const LIST: PlateGridLayout = {
   columns: [
     { x: 138, length: 307 },
-    { x: 504, length: 305 }
+    { x: 504, length: 305 },
+    { x: 870, length: 305 },
+    { x: 1236, length: 305 }
   ],
   firstRow: 326,
   pitch: 69,
-  rows: 8
+  rows: 11
 };
 // Equipped slots: the home Skills grid, at the same place on both screens.
 const SLOT_ORIGIN = { x: 836.5, y: 1106 };
@@ -41,15 +53,18 @@ const SLOT_STEP = { x: 413.5, y: 82.5 };
 const TOOLTIP_WIDTH = 500;
 // The tooltip grows with its text, so a slot's one is anchored by its bottom, just above the slots.
 const SLOT_TOOLTIP = { dx: -26, bottom: STAGE_H - SLOT_ORIGIN.y + 26 };
-const LIST_TOOLTIP_X = 900;
+// The list is long (four columns): a hovered row's tooltip sits under it, left of the equipped slots, always in the
+// same place.
+const LIST_TOOLTIP = { left: 138, top: 1095 };
 
 const SORTS: SortOption<Skill>[] = [
-  { label: 'Alphabetical', compare: (a, b) => a.name.localeCompare(b.name), descending: false },
-  { label: 'Level', compare: (a, b) => a.level - b.level, descending: true }
+  { label: UI.alphabetical, compare: (a, b, lang) => a.name.localeCompare(b.name, lang), descending: false },
+  { label: UI.level, compare: (a, b) => a.level - b.level, descending: true }
 ];
 
 const SkillsPage = () => {
   const navigate = useNavigate();
+  const t = useT();
   const sort = useSort(SKILLS, SORTS);
   const { sorted } = sort;
   const slots = useLoadout((s) => s.skills);
@@ -74,8 +89,8 @@ const SkillsPage = () => {
     hovered && picker.hovered !== null
       ? {
           skill: hovered,
-          left: LIST_TOOLTIP_X,
-          top: LIST.firstRow + (picker.hovered % LIST.rows) * LIST.pitch,
+          left: LIST_TOOLTIP.left,
+          top: LIST_TOOLTIP.top,
           bottom: undefined
         }
       : slotSkill
@@ -90,22 +105,22 @@ const SkillsPage = () => {
 
   return (
     <>
-      <SortTitle title="Skills" sort={sort} />
+      <SortTitle title={t(UI.skills)} sort={sort} />
 
       <PlateGrid
-        label="Skills"
+        label={t(UI.skills)}
         items={sorted}
         layout={LIST}
         hovered={picker.hovered}
         onHover={picker.setHovered}
         onPick={picker.pick}
         variant={(s) => (equipped(s) ? 'selected' : 'normal')}
-        itemLabel={(s) => `${s.name}, level ${s.level}${equipped(s) ? ', equipped' : ''}`}
+        itemLabel={(s) => t(itemLabel(s.name, s.level, equipped(s) ? 'equipped' : null))}
         icon={(s) => <TechIcon id={s.id} muted={!equipped(s)} />}
         portrait={(s) => (equipped(s) ? <Portrait /> : undefined)}
         aside={(s) => (
           <span className="flex w-[44px] flex-col items-center">
-            <Label size={19}>Level</Label>
+            <Label size={19}>{t(UI.level)}</Label>
             <Num size={36}>{s.level}</Num>
           </span>
         )}
@@ -131,7 +146,7 @@ const SkillsPage = () => {
               {tip.skill.name}
             </CardTitle>
             <span className="absolute left-[359px] top-0 flex w-[60px] flex-col items-center">
-              <Label size={20}>Level</Label>
+              <Label size={20}>{t(UI.level)}</Label>
               <Num size={36}>{tip.skill.level}</Num>
             </span>
             <Label
@@ -140,16 +155,16 @@ const SkillsPage = () => {
               className="absolute left-[27px] top-[52px] w-[380px]"
               style={{ opacity: 0.75 }}
             >
-              {tip.skill.category}
+              {t(SKILL_CATEGORIES[tip.skill.category])}
             </Label>
             <Label as="p" size={26} className="ml-[27px] w-[380px] pt-[84px]" style={{ lineHeight: 1.15 }}>
-              {skillSummary(tip.skill)}
+              {t(skillSummary(tip.skill))}
             </Label>
           </div>
         </Tooltip>
       )}
 
-      <section aria-label="Equipped skills">
+      <section aria-label={t(UI.equippedSkills)}>
         {slots.map((id, i) => (
           <SkillSlot
             key={i}
@@ -171,7 +186,7 @@ const SkillsPage = () => {
         className="absolute left-[1866px] top-[786px]"
         onClick={() => void navigate('/skill-tree')}
       >
-        Skill Tree
+        {t(UI.skillTree)}
       </IconButton>
 
       <div className="Screen-hints absolute left-[1700px] top-[1300px] gap-[36px] [&_.KeyHint]:text-[26px] [&_.KeyHint-key]:size-[34px]">
@@ -179,11 +194,11 @@ const SkillsPage = () => {
           <>
             {inSlot && (
               <button type="button" className="contents" onClick={() => clear(picker.slot)}>
-                <KeyHint keyLabel="Y" tone="y" label="Clear Skill Slot" />
+                <KeyHint keyLabel="Y" tone="y" label={t(UI.clearSkillSlot)} />
               </button>
             )}
             <button type="button" className="contents" onClick={() => picker.open(picker.slot)}>
-              <KeyHint keyLabel="A" tone="a" label="Select Skill Slot" />
+              <KeyHint keyLabel="A" tone="a" label={t(UI.selectSkillSlot)} />
             </button>
           </>
         ) : (
@@ -196,13 +211,13 @@ const SkillsPage = () => {
               <KeyHint
                 keyLabel="A"
                 tone="a"
-                label={inSlot === hovered.id ? 'Unequip Skill' : 'Equip Skill'}
+                label={t(inSlot === hovered.id ? UI.unequipSkill : UI.equipSkill)}
               />
             </button>
           )
         )}
         <button type="button" className="contents" onClick={picker.cancel}>
-          <KeyHint keyLabel="B" tone="b" label="Back" />
+          <KeyHint keyLabel="B" tone="b" label={t(UI.back)} />
         </button>
       </div>
     </>

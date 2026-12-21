@@ -2,10 +2,11 @@ import SelectFx from '~/components/ui-kit/SelectFx';
 import measures from '~/components/ui-kit/SelectFx/measures.json';
 import TextureDiamondCard from '~/components/ui-kit/TextureDiamondCard';
 import TextureEmpty from '~/components/ui-kit/TextureEmpty';
-import type { Picto } from '~/data';
+import { type Picto, UI, slotLabel } from '~/data';
 
 import Glyph from '../../common/Glyph';
 import Label from '../../common/Label';
+import useT from '../../common/useT';
 import PictoDetails from '../PictoDetails';
 
 interface PictoSlotProps {
@@ -26,6 +27,7 @@ const CARD = { width: 623, height: 198, scale: 1.102, origin: measures.card.orig
 const EMPTY = { size: 185 };
 
 const PictoSlot = ({ picto, index, focused, left, top, onFocus, onLeave, onOpen }: PictoSlotProps) => {
+  const t = useT();
   const box = picto
     ? { left, top, width: CARD.width, height: CARD.height }
     : { left: left - 3, top: top + 10, width: EMPTY.size, height: EMPTY.size };
@@ -35,7 +37,7 @@ const PictoSlot = ({ picto, index, focused, left, top, onFocus, onLeave, onOpen 
       type="button"
       className={`Screen-item ${focused ? 'Screen-item--active' : ''}`}
       style={{ ...box, '--slide': '0px', '--sel-scale': CARD.scale } as React.CSSProperties}
-      aria-label={`Pictos slot ${index + 1}: ${picto ? picto.name : 'empty'}`}
+      aria-label={t(slotLabel(UI.pictoSlot, index + 1, picto ? t(picto.name) : null))}
       aria-current={focused}
       onMouseEnter={onFocus}
       onFocus={onFocus}
@@ -50,7 +52,7 @@ const PictoSlot = ({ picto, index, focused, left, top, onFocus, onLeave, onOpen 
           </TextureDiamondCard>
         ) : (
           <TextureEmpty>
-            <Label size={30}>Empty</Label>
+            <Label size={30}>{t(UI.empty)}</Label>
           </TextureEmpty>
         )}
       </div>

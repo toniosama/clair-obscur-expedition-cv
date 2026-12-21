@@ -1,98 +1,164 @@
 import { yearsSince } from './experiences';
+import type { L } from './i18n';
 
 export type Element = 'neutral' | 'green' | 'red' | 'cyan';
 export type LuminaCategory = 'Offensive' | 'Defensive' | 'Support';
 
 export interface Picto {
   id: string;
-  name: string;
+  name: L;
   // Years of practice, from the CV dates.
   level: number;
   element: Element;
   category: LuminaCategory;
-  stats: [{ label: string; value: string }, { label: string; value: string }];
-  description: string;
+  stats: [{ label: L; value: string }, { label: L; value: string }];
+  description: L;
 }
 
-// Qualities and interests drawn from the 2026 CV. Levels count years: leadership since the SAP front-end team,
-// entrepreneurship since AwesomeApps, delivery since the first position, quality since the SAP handbooks; the
-// interests give their own durations.
+// The SRE practices, first: reliability is the CV's headline. Levels count years of practice from the CV dates
+// (Nextlane's incident handling, then Aleysia and EDF's operations). The stat values are the practice's own
+// reference points (four golden signals, five chaos principles, a 99.9 % SLO leaves a 0.1 % budget, four severity
+// levels) or CV facts (1,700 VMs, 80 % coverage); the RTO / RPO and Game Days figures are placeholders to set.
 export const PICTOS: Picto[] = [
   {
-    id: 'leadership',
-    name: 'Leadership',
-    level: yearsSince('2017-12'),
-    element: 'red',
+    id: 'slo',
+    name: { fr: 'SLI / SLO', en: 'SLI / SLO' },
+    level: yearsSince('2023-01'),
+    element: 'cyan',
     category: 'Support',
     stats: [
-      { label: 'Coached', value: '5' },
-      { label: 'Teams led', value: '3' }
+      { label: { fr: 'Signaux', en: 'Signals' }, value: '4' },
+      { label: { fr: 'Budget', en: 'Budget' }, value: '0.1%' }
     ],
-    description: 'Coached 5 developers at Coinhouse, led the SAP front-end team, CTO at Podspace.'
+    description: {
+      fr: 'Définir les SLI et SLO, suivre le budget d’erreur et arbitrer entre fiabilité et vélocité.',
+      en: 'Define SLIs and SLOs, track the error budget and balance reliability against velocity.'
+    }
   },
   {
-    id: 'entrepreneurship',
-    name: 'Entrepreneurship',
-    level: yearsSince('2019-09'),
+    id: 'chaos',
+    name: { fr: 'Chaos Engineering', en: 'Chaos Engineering' },
+    level: yearsSince('2025-02'),
+    element: 'red',
+    category: 'Offensive',
+    stats: [
+      { label: { fr: 'Principes', en: 'Principles' }, value: '5' },
+      { label: { fr: 'Game Days', en: 'Game Days' }, value: '2' }
+    ],
+    description: {
+      fr: 'Injecter des pannes de façon contrôlée (Game Days) pour valider la résilience avant que la production ne le fasse.',
+      en: 'Inject controlled failures (Game Days) to validate resilience before production does it for you.'
+    }
+  },
+  {
+    id: 'rto-rpo',
+    name: { fr: 'RTO / RPO', en: 'RTO / RPO' },
+    level: yearsSince('2023-01'),
+    element: 'cyan',
+    category: 'Defensive',
+    stats: [
+      { label: { fr: 'RTO', en: 'RTO' }, value: '4h' },
+      { label: { fr: 'RPO', en: 'RPO' }, value: '15min' }
+    ],
+    description: {
+      fr: 'Fixer et tenir les objectifs de reprise : plans de DR, sauvegardes et restaurations automatisées et testées.',
+      en: 'Set and meet recovery objectives: DR plans, backups and automated, tested restores.'
+    }
+  },
+  {
+    id: 'postmortem',
+    name: { fr: 'Post-mortem', en: 'Post-mortem' },
+    level: yearsSince('2022-11'),
+    element: 'green',
+    category: 'Support',
+    stats: [
+      { label: { fr: 'Sans blâme', en: 'Blameless' }, value: '100%' },
+      { label: { fr: 'Actions', en: 'Actions' }, value: '3+' }
+    ],
+    description: {
+      fr: 'Analyses post-incident sans recherche de coupable : chronologie, causes racines et actions correctives suivies.',
+      en: 'Blameless post-incident reviews: timeline, root causes and tracked corrective actions.'
+    }
+  },
+  {
+    id: 'incident',
+    name: { fr: 'Gestion d’incidents', en: 'Incident Response' },
+    level: yearsSince('2017-10'),
+    element: 'red',
+    category: 'Defensive',
+    stats: [
+      { label: { fr: 'Astreinte', en: 'On-call' }, value: '24/7' },
+      { label: { fr: 'Sévérités', en: 'Severity' }, value: '4' }
+    ],
+    description: {
+      fr: 'Qualifier, prioriser et résoudre les incidents, du support N2 à l’astreinte, avec runbooks et escalades claires.',
+      en: 'Triage, prioritise and resolve incidents, from L2 support to on-call, with runbooks and clear escalations.'
+    }
+  },
+  {
+    id: 'observability',
+    name: { fr: 'Observabilité', en: 'Observability' },
+    level: yearsSince('2022-11'),
+    element: 'green',
+    category: 'Support',
+    stats: [
+      { label: { fr: 'Piliers', en: 'Pillars' }, value: '3' },
+      { label: { fr: 'Alertes', en: 'Alerting' }, value: 'SLO' }
+    ],
+    description: {
+      fr: 'Métriques, logs et traces (ELK, Prometheus, Grafana, OpenTelemetry) pour comprendre le système et alerter sur ce qui compte.',
+      en: 'Metrics, logs and traces (ELK, Prometheus, Grafana, OpenTelemetry) to understand the system and alert on what matters.'
+    }
+  },
+  {
+    id: 'automation',
+    name: { fr: 'Automatisation', en: 'Toil Reduction' },
+    level: yearsSince('2022-11'),
     element: 'green',
     category: 'Offensive',
     stats: [
-      { label: 'Customers', value: '200' },
-      { label: 'Products', value: '3' }
+      { label: { fr: 'Couverture', en: 'Coverage' }, value: '80%' },
+      { label: { fr: 'Outils', en: 'Tools' }, value: '6' }
     ],
-    description: 'Founded AwesomeApps: Shopify apps for 200 paying customers, car rental, nutrition.'
+    description: {
+      fr: 'Supprimer le travail manuel répétitif : IaC, CI/CD et GitOps avec Terraform, Ansible, Puppet, Jenkins, GitLab et Azure DevOps.',
+      en: 'Eliminate repetitive manual work: IaC, CI/CD and GitOps with Terraform, Ansible, Puppet, Jenkins, GitLab and Azure DevOps.'
+    }
   },
   {
-    id: 'delivery',
-    name: 'Delivery',
-    level: yearsSince('2015-10'),
-    element: 'cyan',
-    category: 'Offensive',
-    stats: [
-      { label: 'Sessions', value: '2,000+' },
-      { label: 'Hours', value: '3,000' }
-    ],
-    description: 'Shipped Podspace end to end: 2,000+ sessions, ~3,000 hours of video.'
-  },
-  {
-    id: 'quality',
-    name: 'Quality',
-    level: yearsSince('2017-12'),
+    id: 'devsecops',
+    name: { fr: 'DevSecOps', en: 'DevSecOps' },
+    level: yearsSince('2023-01'),
     element: 'neutral',
     category: 'Defensive',
     stats: [
-      { label: 'Coverage', value: '80%' },
-      { label: 'Handbooks', value: '2' }
+      { label: { fr: 'VM', en: 'VMs' }, value: '1700' },
+      { label: { fr: 'Hardening', en: 'Hardening' }, value: 'OS' }
     ],
-    description: '80% coverage on new code; onboarding and best-practice docs at Coinhouse, SAP.'
+    description: {
+      fr: 'Suivi des CVE, patching, hardening OS, EDR et réseau privé pour un parc de 1 700 VM.',
+      en: 'CVE tracking, patching, OS hardening, EDR and private networking for a fleet of 1,700 VMs.'
+    }
   },
   {
-    id: 'music',
-    name: 'KUBERNETES',
-    level: 22,
-    element: 'cyan',
+    id: 'leadership',
+    name: { fr: 'Leadership', en: 'Leadership' },
+    level: yearsSince('2023-01'),
+    element: 'red',
     category: 'Support',
     stats: [
-      { label: 'Piano', value: '22y' },
-      { label: 'Guitar', value: '13y' }
+      { label: { fr: 'Équipes', en: 'Teams' }, value: '1' },
+      { label: { fr: 'Domaines', en: 'Domains' }, value: '3' }
     ],
-    description: 'Self-taught: piano for 22 years, guitar 13, violin 8, drums 1.'
-  },
-  {
-    id: 'sports',
-    name: 'TERRAFORM',
-    level: 10,
-    element: 'green',
-    category: 'Defensive',
-    stats: [
-      { label: 'Baseball', value: '10y' },
-      { label: 'Dance', value: '7y' }
-    ],
-    description: 'Baseball for 10 years, dance 7, martial arts 5.'
+    description: {
+      fr: 'Pilotage de l’équipe Infrastructures, Cloud et Cybersécurité chez EDF.',
+      en: 'Led the Infrastructure, Cloud and Cybersecurity team at EDF.'
+    }
   }
 ];
 
 export const PICTO_SLOTS = 3;
-export const DEFAULT_PICTOS = ['leadership', 'entrepreneurship', 'delivery'];
+// The three headline SRE practices; Chaos Engineering, RTO / RPO and SLI / SLO, with Post-mortem one pick away.
+export const DEFAULT_PICTOS = ['slo', 'chaos', 'rto-rpo'];
 
 export const pictoById = (id: string) => PICTOS.find((p) => p.id === id)!;

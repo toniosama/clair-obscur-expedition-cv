@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router';
 
 import KeyHint from '~/components/ui-kit/KeyHint';
-import { PICTOS, PICTO_SLOTS, type Picto, pictoById } from '~/data';
+import { PICTOS, PICTO_SLOTS, type Picto, UI, itemLabel, pictoById } from '~/data';
 
 import Glyph from '../common/Glyph';
 import Label from '../common/Label';
@@ -16,6 +16,7 @@ import Tooltip from '../common/Tooltip';
 import useLoadout from '../common/store/useLoadout';
 import useSlotPicker from '../common/useSlotPicker';
 import useSort, { type SortOption } from '../common/useSort';
+import useT from '../common/useT';
 import PictoDetails from './PictoDetails';
 import PictoSlot from './PictoSlot';
 
@@ -27,7 +28,7 @@ const LIST: PlateGridLayout = {
   ],
   firstRow: 329,
   pitch: 70,
-  rows: 3
+  rows: 5
 };
 const SLOT = { x: 1025, y: 457, pitch: 278 };
 // Hovered-row tooltip: top on the row's top rule, title 25px and text 19px inside its left edge (same type sizes
@@ -35,12 +36,17 @@ const SLOT = { x: 1025, y: 457, pitch: 278 };
 const TOOLTIP_X = 941;
 
 const SORTS: SortOption<Picto>[] = [
-  { label: 'Level', compare: (a, b) => a.level - b.level, descending: true },
-  { label: 'Alphabetical', compare: (a, b) => a.name.localeCompare(b.name), descending: false }
+  { label: UI.level, compare: (a, b) => a.level - b.level, descending: true },
+  {
+    label: UI.alphabetical,
+    compare: (a, b, lang) => a.name[lang].localeCompare(b.name[lang], lang),
+    descending: false
+  }
 ];
 
 const PictosPage = () => {
   const navigate = useNavigate();
+  const t = useT();
   // Opened from the Luminas screen (Edit Pictos), Back returns there, as in the game.
   const { from } = useOutletContext<StageContext>();
   const [backTo] = useState(from === '/luminas' ? '/luminas' : '/overview');
@@ -65,34 +71,34 @@ const PictosPage = () => {
 
   return (
     <>
-      <SortTitle title="Pictos" sort={sort} />
+      <SortTitle title={t(UI.pictos)} sort={sort} />
 
       <PlateGrid
-        label="Pictos"
+        label={t(UI.pictos)}
         items={sorted}
         layout={LIST}
         hovered={picker.hovered}
         onHover={picker.setHovered}
         onPick={picker.pick}
         variant={(p) => (equipped(p) ? 'selected' : 'normal')}
-        itemLabel={(p) => `${p.name}, level ${p.level}${equipped(p) ? ', equipped' : ''}`}
+        itemLabel={(p) => t(itemLabel(t(p.name), p.level, equipped(p) ? 'equipped' : null))}
         icon={(p) => <Glyph element={p.element} muted={!equipped(p)} />}
         portrait={(p) => (equipped(p) ? <Portrait /> : undefined)}
         aside={(p) => (
           <span className="flex w-[44px] flex-col items-center">
-            <Label size={19}>Level</Label>
+            <Label size={19}>{t(UI.level)}</Label>
             <Num size={36}>{p.level}</Num>
           </span>
         )}
       >
         {(p) => (
-          <Label size={p.name.length > 12 ? 23 : 26} className="block">
-            {p.name}
+          <Label size={t(p.name).length > 12 ? 23 : 26} className="block">
+            {t(p.name)}
           </Label>
         )}
       </PlateGrid>
 
-      <section aria-label="Equipped pictos">
+      <section aria-label={t(UI.equippedPictos)}>
         {slots.map((id, i) => (
           <PictoSlot
             key={i}
@@ -123,11 +129,11 @@ const PictosPage = () => {
           <>
             {inSlot && (
               <button type="button" className="contents" onClick={() => clear(picker.slot)}>
-                <KeyHint keyLabel="Y" tone="y" label="Clear Pictos Slot" />
+                <KeyHint keyLabel="Y" tone="y" label={t(UI.clearPictoSlot)} />
               </button>
             )}
             <button type="button" className="contents" onClick={() => picker.open(picker.slot)}>
-              <KeyHint keyLabel="A" tone="a" label="Select Pictos Slot" />
+              <KeyHint keyLabel="A" tone="a" label={t(UI.selectPictoSlot)} />
             </button>
           </>
         ) : (
@@ -140,13 +146,13 @@ const PictosPage = () => {
               <KeyHint
                 keyLabel="A"
                 tone="a"
-                label={inSlot === hovered.id ? 'Unequip Pictos' : 'Equip Pictos'}
+                label={t(inSlot === hovered.id ? UI.unequipPicto : UI.equipPicto)}
               />
             </button>
           )
         )}
         <button type="button" className="contents" onClick={picker.cancel}>
-          <KeyHint keyLabel="B" tone="b" label="Back" />
+          <KeyHint keyLabel="B" tone="b" label={t(UI.back)} />
         </button>
       </div>
     </>

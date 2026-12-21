@@ -12,13 +12,13 @@ export interface TreeNode {
   // Technologies the node covers, for its years and positions; the first one gives the logo.
   techs: TechId[];
   icon: NodeIcon;
-  // Not used in a position yet.
+  // Not used in a position yet, not even in the toolbox.
   locked?: boolean;
-  note?: string;
 }
 
-// Learning path from the CV: cloud platforms and orchestration on top, automation and CI/CD below, then monitoring,
-// virtualization and security, then data. Locked nodes are technologies not used professionally yet.
+// Learning path from the CV, one row per layer of a platform: clouds and orchestration, then infrastructure as code
+// and GitOps, delivery, observability and security, then systems. Techs no position lists show without years: they
+// sit in the toolbox, outside the listed positions (add them to a position's stack to count their years).
 const node = (
   id: TechId,
   name: string,
@@ -33,34 +33,45 @@ export const TREE: TreeNode[] = [
   node('aws', 'AWS', 2, 0),
   node('kubernetes', 'Kubernetes', 3, 0),
   node('aks', 'AKS', 4, 0),
-  node('cosmosdb', 'Cosmos DB', 5, 0, { locked: true }),
+  node('helm', 'Helm', 5, 0),
 
   node('terraform', 'Terraform', 0, 1),
   node('ansible', 'Ansible', 1, 1),
   node('puppet', 'Puppet', 2, 1),
   node('docker', 'Docker', 3, 1),
-  node('jenkins', 'Jenkins', 4, 1),
-  node('gitlab', 'GitLab', 5, 1),
+  node('argocd', 'Argo CD', 4, 1),
+  node('istio', 'Istio', 5, 1),
 
-  node('elk', 'ELK', 0, 2),
-  node('portainer', 'Portainer', 1, 2),
-  node('vmware', 'VMware', 2, 2),
-  node('vsphere', 'vSphere', 3, 2),
-  node('crowdstrike', 'CrowdStrike', 4, 2),
-  node('redhat', 'Red Hat', 5, 2),
+  node('jenkins', 'Jenkins', 0, 2),
+  node('gitlab', 'GitLab CI', 1, 2),
+  node('azuredevops', 'Azure DevOps', 2, 2),
+  node('githubactions', 'GitHub Actions', 3, 2),
+  node('vault', 'Vault', 4, 2),
+  node('bash', 'Bash', 5, 2),
 
-  node('postgres', 'PostgreSQL', 0, 3),
-  node('sqlserver', 'SQL Server', 1, 3),
-  node('oracle', 'Oracle', 2, 3),
-  node('unix', 'Unix', 3, 3),
-  node('zendesk', 'Zendesk', 4, 3),
-  node('python', 'Python', 5, 3, { locked: true })
+  node('prometheus', 'Prometheus', 0, 3),
+  node('grafana', 'Grafana', 1, 3),
+  node('elk', 'ELK', 2, 3),
+  node('opentelemetry', 'OpenTelemetry', 3, 3),
+  node('centreon', 'Centreon', 4, 3),
+  node('crowdstrike', 'CrowdStrike', 5, 3),
+
+  node('proxmox', 'Proxmox', 0, 4),
+  node('vmware', 'VMware', 1, 4),
+  node('vsphere', 'vSphere', 2, 4),
+  node('linux', 'Linux', 3, 4),
+  node('postgres', 'PostgreSQL', 4, 4),
+  node('python', 'Python', 5, 4)
 ];
 
 export const nodePositions = (n: TreeNode) =>
   EXPERIENCES.filter((e) => e.stack.some((t) => n.techs.includes(t)));
 
-export const nodeYears = (n: TreeNode) => (n.locked ? 0 : yearsOf(monthsAcross(nodePositions(n))));
+// In the toolbox: learned, but used in none of the listed positions.
+export const nodeInToolbox = (n: TreeNode) => !n.locked && nodePositions(n).length === 0;
+
+export const nodeYears = (n: TreeNode) =>
+  n.locked || nodeInToolbox(n) ? 0 : yearsOf(monthsAcross(nodePositions(n)));
 
 export const treeLinks = () =>
   TREE.flatMap((a) =>

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_PICTOS, PICTOS } from './pictos';
-import { DEFAULT_SKILLS, SKILLS, SKILL_SLOTS, skillById } from './skills';
-import { TREE, nodePositions, nodeYears, treeLinks } from './skilltree';
+import { DEFAULT_SKILLS, SKILLS, SKILL_CATEGORIES, SKILL_SLOTS, skillById, skillSummary } from './skills';
+import { TREE, nodeInToolbox, nodePositions, nodeYears, treeLinks } from './skilltree';
 import { TECH } from './tech';
 
 const COLS = 6;
@@ -24,9 +24,29 @@ describe('the skill tree', () => {
     for (const n of TREE) for (const t of n.techs) expect(TECH).toHaveProperty(t);
   });
 
-  it('counts no years for a locked node, and some for every other one', () => {
+  it('counts no years for a locked node or one in the toolbox, and some for every other one', () => {
     for (const n of TREE.filter((n) => n.locked)) expect(nodeYears(n)).toBe(0);
-    for (const n of TREE.filter((n) => !n.locked)) expect(nodePositions(n)).not.toHaveLength(0);
+    for (const n of TREE.filter(nodeInToolbox)) {
+      expect(nodePositions(n)).toHaveLength(0);
+      expect(nodeYears(n)).toBe(0);
+    }
+    for (const n of TREE.filter((n) => !n.locked && !nodeInToolbox(n)))
+      expect(nodeYears(n)).toBeGreaterThan(0);
+  });
+
+  it('keeps the techs of the positions on the tree', () => {
+    const ids = TREE.flatMap((n) => n.techs);
+    for (const t of [
+      'kubernetes',
+      'terraform',
+      'ansible',
+      'docker',
+      'helm',
+      'argocd',
+      'istio',
+      'proxmox'
+    ] as const)
+      expect(ids).toContain(t);
   });
 
   it('links orthogonal neighbours only, each pair once', () => {
@@ -43,13 +63,34 @@ describe('the skills', () => {
       expect(sql.level).toBeGreaterThanOrEqual(skillById(db).level);
   });
 
-  it('default to the most practised ones, in the CV order on ties', () => {
+  it('equip the platform core by default, each once', () => {
     expect(DEFAULT_SKILLS).toHaveLength(SKILL_SLOTS);
-    const levels = DEFAULT_SKILLS.map((id) => skillById(id).level);
-    expect(levels).toEqual([...levels].sort((a, b) => b - a));
-    const lowest = Math.min(...levels);
-    for (const s of SKILLS.filter((s) => !DEFAULT_SKILLS.includes(s.id)))
-      expect(s.level).toBeLessThanOrEqual(lowest);
+    expect(new Set(DEFAULT_SKILLS).size).toBe(SKILL_SLOTS);
+    for (const id of DEFAULT_SKILLS) expect(SKILLS.map((s) => s.id)).toContain(id);
+  });
+
+  it('list each tech once, with a category and a description in both languages', () => {
+    expect(new Set(SKILLS.map((s) => s.id)).size).toBe(SKILLS.length);
+    for (const s of SKILLS) {
+      expect(SKILL_CATEGORIES).toHaveProperty(s.category);
+      const { fr, en } = skillSummary(s);
+      expect(fr && en).toBeTruthy();
+    }
+  });
+
+  it('cover the platform engineer’s toolbox', () => {
+    const ids = SKILLS.map((s) => s.id);
+    for (const t of [
+      'ansible',
+      'terraform',
+      'kubernetes',
+      'docker',
+      'proxmox',
+      'istio',
+      'argocd',
+      'helm'
+    ] as const)
+      expect(ids).toContain(t);
   });
 });
 

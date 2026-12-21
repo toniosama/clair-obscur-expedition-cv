@@ -60,9 +60,24 @@ describe('periodOf', () => {
     expect(periodOf(position('2017-12', '2019-10'))).toBe('Dec 2017 – Oct 2019');
     expect(periodOf(position('2025-11'))).toBe('Nov 2025 – today');
   });
+
+  it('reads in French too', async () => {
+    const { periodOf } = await load();
+    expect(periodOf(position('2017-12', '2019-10'), 'fr')).toBe('déc. 2017 – oct. 2019');
+    expect(periodOf(position('2025-11'), 'fr')).toBe('nov. 2025 – aujourd’hui');
+  });
 });
 
 describe('EXPERIENCES', () => {
+  it('is written in both languages, with as many highlights in each', async () => {
+    const { EXPERIENCES } = await load();
+    for (const e of EXPERIENCES) {
+      expect(e.title.fr && e.title.en).toBeTruthy();
+      expect(e.highlights.fr.length).toBeGreaterThan(0);
+      expect(e.highlights.en).toHaveLength(e.highlights.fr.length);
+    }
+  });
+
   it('has unique ids and dates that read as year-month, the end after the start', async () => {
     const { EXPERIENCES } = await load();
     expect(new Set(EXPERIENCES.map((e) => e.id)).size).toBe(EXPERIENCES.length);

@@ -45,22 +45,20 @@ describe('equipping', () => {
 describe('Lumina budget', () => {
   it('refuses a Lumina past the budget', async () => {
     const { useLoadout, data } = await loadStore();
-    // Music and Sports cost 5 each (their levels are fixed, not counted from a date): the second does not fit in 8
-    // points.
-    useLoadout.getState().toggleLumina('music');
-    useLoadout.getState().toggleLumina('sports');
-    expect(useLoadout.getState().luminas).toEqual(['music']);
-    expect(
-      data.luminaPointsSpent(useLoadout.getState().luminas, useLoadout.getState().pictos)
-    ).toBeLessThanOrEqual(data.LUMINA_POINTS);
+    // With nothing equipped, every Lumina is paid for, and together they cost more than the budget.
+    for (let slot = 0; slot < data.PICTO_SLOTS; slot++) useLoadout.getState().clearPicto(slot);
+    for (const { id } of data.LUMINAS) useLoadout.getState().toggleLumina(id);
+    const { luminas, pictos } = useLoadout.getState();
+    expect(luminas.length).toBeLessThan(data.LUMINAS.length);
+    expect(data.luminaPointsSpent(luminas, pictos)).toBeLessThanOrEqual(data.LUMINA_POINTS);
   });
 
   it('turns a Lumina off again, giving its points back', async () => {
     const { useLoadout } = await loadStore();
-    useLoadout.getState().toggleLumina('music');
-    useLoadout.getState().toggleLumina('music');
-    useLoadout.getState().toggleLumina('sports');
-    expect(useLoadout.getState().luminas).toEqual(['sports']);
+    useLoadout.getState().toggleLumina('incident');
+    useLoadout.getState().toggleLumina('incident');
+    useLoadout.getState().toggleLumina('observability');
+    expect(useLoadout.getState().luminas).toEqual(['observability']);
   });
 
   it('cannot toggle an equipped picto’s Lumina, which is free', async () => {
@@ -72,11 +70,11 @@ describe('Lumina budget', () => {
 
   it('stops paying for a Lumina once its picto is equipped, so unequipping it cannot overrun the budget', async () => {
     const { useLoadout, data } = await loadStore();
-    useLoadout.getState().toggleLumina('music');
-    useLoadout.getState().equipPicto(0, 'music');
+    useLoadout.getState().toggleLumina('incident');
+    useLoadout.getState().equipPicto(0, 'incident');
     expect(useLoadout.getState().luminas).toEqual([]);
     useLoadout.getState().clearPicto(0);
-    useLoadout.getState().toggleLumina('sports');
+    useLoadout.getState().toggleLumina('observability');
     expect(
       data.luminaPointsSpent(useLoadout.getState().luminas, useLoadout.getState().pictos)
     ).toBeLessThanOrEqual(data.LUMINA_POINTS);
@@ -95,14 +93,14 @@ describe('saved loadout', () => {
 
   it('restores a valid save', async () => {
     save({
-      pictos: ['music', null, null],
+      pictos: ['incident', null, null],
       skills: ['rust', null, null, null, null, null],
       experience: 'capgemini',
       luminas: []
     });
     const { useLoadout } = await loadStore();
     await useLoadout.persist.rehydrate();
-    expect(useLoadout.getState().pictos).toEqual(['music', null, null]);
+    expect(useLoadout.getState().pictos).toEqual(['incident', null, null]);
     expect(useLoadout.getState().skills[0]).toBe('rust');
     expect(useLoadout.getState().experience).toBe('capgemini');
   });
@@ -127,32 +125,30 @@ describe('saved loadout', () => {
     localStorage.setItem(
       KEY,
       JSON.stringify({
-        state: { pictos: ['music', null, null], skills: [], experience: 'capgemini' },
+        state: { pictos: ['incident', null, null], skills: [], experience: 'capgemini' },
         version: 1
       })
     );
     const { useLoadout } = await loadStore();
     await useLoadout.persist.rehydrate();
     expect(useLoadout.getState().luminas).toEqual([]);
-    expect(useLoadout.getState().pictos[0]).toBe('music');
+    expect(useLoadout.getState().pictos[0]).toBe('incident');
   });
 
-  it('keeps paid Luminas only while they fit the budget', async () => {
-    save({
-      pictos: [null, null, null],
-      skills: [],
-      experience: 'veolia',
-      luminas: ['music', 'sports', 'music']
-    });
-    const { useLoadout, data } = await loadStore();
+  it('keeps paid Luminas only while they fit the budget, each once', async () => {
+    const { data } = await loadStore();
+    const all = data.LUMINAS.map((l) => l.id);
+    save({ pictos: [null, null, null], skills: [], experience: 'veolia', luminas: [...all, all[0]] });
+    const { useLoadout } = await loadStore();
     await useLoadout.persist.rehydrate();
     const { luminas, pictos } = useLoadout.getState();
-    expect(luminas).toEqual(['music']);
+    expect(luminas.length).toBeLessThan(all.length);
+    expect(new Set(luminas).size).toBe(luminas.length);
     expect(data.luminaPointsSpent(luminas, pictos)).toBeLessThanOrEqual(data.LUMINA_POINTS);
   });
 
   it('drops a paid Lumina whose picto the save also equips, since that one is free', async () => {
-    save({ pictos: ['music', null, null], skills: [], experience: 'veolia', luminas: ['music'] });
+    save({ pictos: ['incident', null, null], skills: [], experience: 'veolia', luminas: ['incident'] });
     const { useLoadout } = await loadStore();
     await useLoadout.persist.rehydrate();
     expect(useLoadout.getState().luminas).toEqual([]);
@@ -160,19 +156,19 @@ describe('saved loadout', () => {
 
   it('keeps an item equipped once when a save repeats it', async () => {
     save({
-      pictos: ['music', 'music', null],
+      pictos: ['incident', 'incident', null],
       skills: ['kubernetes', 'kubernetes'],
       experience: 'veolia',
       luminas: []
     });
     const { useLoadout } = await loadStore();
     await useLoadout.persist.rehydrate();
-    expect(useLoadout.getState().pictos).toEqual(['music', null, null]);
+    expect(useLoadout.getState().pictos).toEqual(['incident', null, null]);
     expect(useLoadout.getState().skills.slice(0, 2)).toEqual(['kubernetes', null]);
   });
 
   it('does not read the browser storage before it is rehydrated, so the server render and hydration match', async () => {
-    save({ pictos: ['music', null, null], skills: [], experience: 'capgemini', luminas: [] });
+    save({ pictos: ['incident', null, null], skills: [], experience: 'capgemini', luminas: [] });
     const { useLoadout, data } = await loadStore();
     expect(useLoadout.getState().pictos).toEqual(data.DEFAULT_PICTOS);
     expect(useLoadout.getState().experience).toBe(data.EXPERIENCES[0].id);

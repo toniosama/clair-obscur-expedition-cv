@@ -1,13 +1,15 @@
-import type { Experience } from '~/data';
+import { type Experience, UI } from '~/data';
 
 import Label from '../../common/Label';
 import Num from '../../common/Num';
+import useT from '../../common/useT';
 
 const ExperienceStats = ({ experience }: { experience: Experience }) => {
+  const t = useT();
   // The duration sits in the card's corner (MonthsBlock), so the stats hold what it doesn't say.
   const stats = [
-    ...(experience.figure ? [experience.figure] : []),
-    { value: String(experience.stack.length), label: 'Stack' }
+    ...(experience.figure ? [{ value: experience.figure.value, label: t(experience.figure.label) }] : []),
+    { value: String(experience.stack.length), label: t(UI.stack) }
   ];
   return (
     <>
