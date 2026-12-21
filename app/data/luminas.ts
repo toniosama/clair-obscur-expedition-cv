@@ -1,4 +1,4 @@
-import { PICTOS, type Picto } from './pictos';
+import { DEFAULT_PICTOS, PICTOS, type Picto } from './pictos';
 
 // Every picto is learned as a Lumina, as in the game once a picto is mastered. Lumina points work like the game's:
 // the equipped pictos' Luminas are active for free, any other one costs points from a fixed budget.
@@ -14,3 +14,14 @@ export const luminaPointsSpent = (active: string[], equipped: (string | null)[])
   active
     .filter((id) => !equipped.includes(id))
     .reduce((sum, id) => sum + luminaCost(PICTOS.find((p) => p.id === id)!), 0);
+
+// Default loadout: every Lumina the budget can pay for, besides those the default pictos give for free, in the list's
+// order.
+export const DEFAULT_LUMINAS = LUMINAS.reduce<string[]>(
+  (active, l) =>
+    !DEFAULT_PICTOS.includes(l.id) &&
+    luminaPointsSpent(active, DEFAULT_PICTOS) + luminaCost(l) <= LUMINA_POINTS
+      ? [...active, l.id]
+      : active,
+  []
+);

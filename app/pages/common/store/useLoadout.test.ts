@@ -55,6 +55,7 @@ describe('Lumina budget', () => {
 
   it('turns a Lumina off again, giving its points back', async () => {
     const { useLoadout } = await loadStore();
+    useLoadout.getState().resetLuminas();
     useLoadout.getState().toggleLumina('incident');
     useLoadout.getState().toggleLumina('incident');
     useLoadout.getState().toggleLumina('observability');
@@ -64,12 +65,14 @@ describe('Lumina budget', () => {
   it('cannot toggle an equipped picto’s Lumina, which is free', async () => {
     const { useLoadout } = await loadStore();
     const equipped = useLoadout.getState().pictos[0]!;
+    useLoadout.getState().resetLuminas();
     useLoadout.getState().toggleLumina(equipped);
     expect(useLoadout.getState().luminas).toEqual([]);
   });
 
   it('stops paying for a Lumina once its picto is equipped, so unequipping it cannot overrun the budget', async () => {
     const { useLoadout, data } = await loadStore();
+    useLoadout.getState().resetLuminas();
     useLoadout.getState().toggleLumina('incident');
     useLoadout.getState().equipPicto(0, 'incident');
     expect(useLoadout.getState().luminas).toEqual([]);
@@ -82,7 +85,7 @@ describe('Lumina budget', () => {
 });
 
 describe('saved loadout', () => {
-  const save = (state: object) => localStorage.setItem(KEY, JSON.stringify({ state, version: 2 }));
+  const save = (state: object) => localStorage.setItem(KEY, JSON.stringify({ state, version: 3 }));
 
   it('keeps the default loadout when nothing is saved', async () => {
     const { useLoadout, data } = await loadStore();
@@ -121,18 +124,28 @@ describe('saved loadout', () => {
     expect(s.luminas).toEqual([]);
   });
 
-  it('migrates a save from before Luminas existed (version 1)', async () => {
+  it('drops a save from an older version, whose items the data no longer has, for the full default loadout', async () => {
     localStorage.setItem(
       KEY,
       JSON.stringify({
-        state: { pictos: ['incident', null, null], skills: [], experience: 'capgemini' },
-        version: 1
+        state: { pictos: ['delivery', null, null], skills: ['graphql'], experience: 'gone', luminas: [] },
+        version: 2
       })
     );
-    const { useLoadout } = await loadStore();
+    const { useLoadout, data } = await loadStore();
     await useLoadout.persist.rehydrate();
-    expect(useLoadout.getState().luminas).toEqual([]);
-    expect(useLoadout.getState().pictos[0]).toBe('incident');
+    const s = useLoadout.getState();
+    expect(s.pictos).toEqual(data.DEFAULT_PICTOS);
+    expect(s.skills).toEqual(data.DEFAULT_SKILLS);
+    expect(s.luminas).toEqual(data.DEFAULT_LUMINAS);
+  });
+
+  it('starts with every default slot filled and the Lumina budget spent', async () => {
+    const { useLoadout, data } = await loadStore();
+    const s = useLoadout.getState();
+    expect(s.pictos).not.toContain(null);
+    expect(s.skills).not.toContain(null);
+    expect(data.luminaPointsSpent(s.luminas, s.pictos)).toBe(data.LUMINA_POINTS);
   });
 
   it('keeps paid Luminas only while they fit the budget, each once', async () => {
@@ -178,7 +191,7 @@ describe('saved loadout', () => {
     const { useLoadout } = await loadStore();
     useLoadout.getState().equipExperience('capgemini');
     const saved = JSON.parse(localStorage.getItem(KEY)!) as { state: object; version: number };
-    expect(saved.version).toBe(2);
+    expect(saved.version).toBe(3);
     expect(Object.keys(saved.state).sort()).toEqual(['experience', 'luminas', 'pictos', 'skills']);
     expect(saved.state).toMatchObject({ experience: 'capgemini' });
   });

@@ -1,4 +1,5 @@
 import {
+  DEFAULT_LUMINAS,
   DEFAULT_PICTOS,
   DEFAULT_SKILLS,
   EXPERIENCES,
@@ -95,7 +96,7 @@ const useLoadout = create<Loadout>()(
       pictos: fill(DEFAULT_PICTOS, PICTO_SLOTS),
       skills: fill(DEFAULT_SKILLS, SKILL_SLOTS),
       experience: EXPERIENCES[0].id,
-      luminas: [],
+      luminas: DEFAULT_LUMINAS,
       toggleLumina: (id) =>
         set((s) => {
           if (s.pictos.includes(id)) return {};
@@ -116,8 +117,10 @@ const useLoadout = create<Loadout>()(
     }),
     {
       name: 'cv-loadout',
-      version: 2,
-      migrate: (state) => ({ luminas: [], ...(state as object) }),
+      // Version 3: the data changed (SRE pictos, new skills); a loadout saved before it names items that are gone and
+      // would leave the slots empty, so it is dropped and the defaults apply.
+      version: 3,
+      migrate: () => ({}),
       storage: createJSONStorage(() => localStorage),
       // Called even when nothing is saved: the defaults then stay, and fields missing from a save keep theirs.
       merge: (saved, current) =>
